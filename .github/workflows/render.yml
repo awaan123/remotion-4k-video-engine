@@ -1,0 +1,45 @@
+name: Render 4K MP4
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: remotion-4k-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render video
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate composition
+        run: npx remotion compositions src/index.ts
+
+      - name: Render 4K H.264 MP4
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts Main out/video.mp4 \
+            --codec=h264 \
+            --crf=18 \
+            --concurrency=2
+
+      - name: Upload finished MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: finished-video-mp4
+          path: out/video.mp4
+          if-no-files-found: error
+          retention-days: 1
