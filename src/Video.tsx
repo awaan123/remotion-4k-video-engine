@@ -1,138 +1,85 @@
 import React from "react";
-import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
+import {AbsoluteFill, useCurrentFrame, useVideoConfig} from "remotion";
 
 /**
  * PER-VIDEO FILE
- * Replace this file with the complete Remotion composition for each new idea.
+ * Animated abstract gradient background for commercial footage backdrops.
+ * Seamless 5-second loop; no text, logos, objects, or external assets.
  * Keep the exported component name "Video".
- * The permanent engine fixes output at 3840x2160, 30 fps.
  */
 export const Video: React.FC = () => {
   const frame = useCurrentFrame();
-  const progress = frame / 149;
-  const titleOpacity = interpolate(frame, [8, 28, 112, 140], [0, 1, 1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+  const {fps, durationInFrames} = useVideoConfig();
+  const t = (frame / durationInFrames) * Math.PI * 2;
+
+  const drift = (phase: number, radius: number) => ({
+    x: Math.cos(t + phase) * radius,
+    y: Math.sin(t + phase) * radius * 0.62,
   });
-  const titleY = interpolate(frame, [8, 34], [70, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+
+  const a = drift(0.2, 330);
+  const b = drift(2.1, 390);
+  const c = drift(4.0, 300);
+  const d = drift(5.2, 360);
+  const e = drift(3.0, 250);
+
+  const blob = (
+    color: string,
+    x: number,
+    y: number,
+    size: number,
+    opacity: number,
+    blur: number,
+  ): React.CSSProperties => ({
+    position: "absolute",
+    width: size,
+    height: size,
+    left: "50%",
+    top: "50%",
+    borderRadius: "50%",
+    background: `radial-gradient(circle, ${color} 0%, ${color} 38%, transparent 72%)`,
+    opacity,
+    filter: `blur(${blur}px)`,
+    transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,
+    willChange: "transform",
   });
-  const orbX = interpolate(frame, [0, 149], [-260, 420]);
-  const orbRotate = interpolate(frame, [0, 149], [0, 210]);
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#070B18",
-        color: "#F5F7FF",
-        fontFamily: "Arial, Helvetica, sans-serif",
+        backgroundColor: "#11152B",
         overflow: "hidden",
+        isolation: "isolate",
       }}
     >
       <AbsoluteFill
         style={{
           background:
-            "radial-gradient(ellipse at 50% 45%, #172B54 0%, #0B142B 44%, #070B18 78%)",
+            "radial-gradient(ellipse at 50% 50%, #30345B 0%, #1B2140 48%, #10152B 100%)",
         }}
       />
+
+      <div style={blob("#F04F9B", a.x - 480, a.y - 180, 1500, 0.78, 150)} />
+      <div style={blob("#526BFF", b.x + 520, b.y - 280, 1700, 0.88, 170)} />
+      <div style={blob("#18C9C2", c.x - 420, c.y + 400, 1450, 0.72, 155)} />
+      <div style={blob("#FF9A55", d.x + 480, d.y + 340, 1350, 0.72, 155)} />
+      <div style={blob("#9B65F5", e.x, e.y - 420, 1250, 0.62, 160)} />
+
       <AbsoluteFill
         style={{
-          opacity: 0.2,
-          backgroundImage:
-            "linear-gradient(rgba(130,170,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(130,170,255,.18) 1px, transparent 1px)",
-          backgroundSize: "120px 120px",
-          transform: `perspective(900px) rotateX(58deg) scale(1.8) translateY(18%) translateX(${progress * -90}px)`,
-          transformOrigin: "center bottom",
+          background:
+            "radial-gradient(ellipse at 50% 48%, transparent 12%, rgba(12,16,36,0.10) 58%, rgba(8,12,28,0.30) 100%)",
+          mixBlendMode: "multiply",
         }}
       />
-      <div
-        style={{
-          position: "absolute",
-          width: 1100,
-          height: 1100,
-          borderRadius: "50%",
-          left: "50%",
-          top: "50%",
-          transform: `translate(-50%, -50%) translateX(${orbX}px) rotate(${orbRotate}deg)`,
-          border: "2px solid rgba(94,160,255,.22)",
-          boxShadow: "0 0 120px rgba(50,120,255,.13), inset 0 0 100px rgba(50,120,255,.08)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          width: 720,
-          height: 720,
-          borderRadius: "50%",
-          left: "50%",
-          top: "50%",
-          transform: `translate(-50%, -50%) translateX(${orbX * -0.42}px)`,
-          background: "radial-gradient(circle at 35% 30%, rgba(76,150,255,.24), rgba(31,73,150,.04) 62%, transparent 72%)",
-          filter: "blur(12px)",
-        }}
-      />
+
       <AbsoluteFill
         style={{
-          alignItems: "center",
-          justifyContent: "center",
-          textAlign: "center",
-          opacity: titleOpacity,
-          transform: `translateY(${titleY}px)`,
+          background:
+            "linear-gradient(135deg, rgba(255,255,255,0.035), transparent 42%, rgba(255,255,255,0.025))",
+          mixBlendMode: "screen",
         }}
-      >
-        <div
-          style={{
-            fontSize: 30,
-            letterSpacing: 15,
-            fontWeight: 700,
-            color: "#8EBBFF",
-            marginBottom: 38,
-          }}
-        >
-          REMOTION CLOUD ENGINE
-        </div>
-        <div
-          style={{
-            fontSize: 150,
-            lineHeight: 1.04,
-            letterSpacing: -5,
-            fontWeight: 800,
-            textShadow: "0 10px 70px rgba(55,130,255,.28)",
-          }}
-        >
-          4K RENDER TEST
-        </div>
-        <div
-          style={{
-            marginTop: 38,
-            fontSize: 34,
-            letterSpacing: 5,
-            color: "rgba(225,235,255,.68)",
-          }}
-        >
-          3840 × 2160  ·  30 FPS  ·  H.264
-        </div>
-      </AbsoluteFill>
-      <div
-        style={{
-          position: "absolute",
-          left: 100,
-          right: 100,
-          bottom: 90,
-          height: 2,
-          background: "rgba(160,190,255,.18)",
-        }}
-      >
-        <div
-          style={{
-            height: "100%",
-            width: `${progress * 100}%`,
-            background: "linear-gradient(90deg, #4B8DFF, #8DD9FF)",
-            boxShadow: "0 0 18px rgba(90,160,255,.8)",
-          }}
-        />
-      </div>
+      />
     </AbsoluteFill>
   );
 };
