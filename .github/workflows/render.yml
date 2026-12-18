@@ -76,15 +76,16 @@ jobs:
         run: |
           mkdir -p out
           if [ "$ASSET_ID" = "RightDirectionalArrowLoop" ]; then
-            npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.webm" \\
-              --codec=vp9 \\
-              --pixel-format=yuva420p \\
-              --crf=18 \\
+            npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.webm" \
+              --codec=vp9 \
+              --image-format=png \
+              --pixel-format=yuva420p \
+              --crf=18 \
               --concurrency=2
           else
-            npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" \\
-              --codec=h264 \\
-              --crf=18 \\
+            npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" \
+              --codec=h264 \
+              --crf=18 \
               --concurrency=2
           fi
 
