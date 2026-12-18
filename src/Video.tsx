@@ -1,90 +1,115 @@
 import React from "react";
 import {AbsoluteFill, Easing, interpolate, useCurrentFrame} from "remotion";
 
-const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
-const easeOut = (frame: number, start: number, end: number) =>
-  interpolate(frame, [start, end], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+const clamp = {
+  extrapolateLeft: "clamp" as const,
+  extrapolateRight: "clamp" as const,
+};
 
-const SHAFT = "M 420 755 C 590 790 710 690 805 535 C 900 380 1030 315 1160 325 C 1280 334 1360 290 1455 260";
+const ease = (frame: number, from: number, to: number) =>
+  interpolate(frame, [from, to], [0, 1], {
+    ...clamp,
+    easing: Easing.bezier(0.22, 1, 0.36, 1),
+  });
+
+// One continuous centerline, authored from the tail toward the arrow tip.
+const SHAFT =
+  "M 365 770 C 560 820 700 720 805 555 C 910 390 1035 325 1165 342 C 1255 354 1320 315 1406 282";
 
 export const Video: React.FC = () => {
   const frame = useCurrentFrame();
-  const draw = easeOut(frame, 12, 126);
-  const headReveal = easeOut(frame, 118, 145);
-  const settle = easeOut(frame, 145, 170);
-  const exit = interpolate(frame, [270, 299], [1, 0], clamp);
-  const pulse = 0.5 + 0.5 * Math.sin((frame - 170) * Math.PI / 24);
-  const headScale = interpolate(frame, [118, 148, 170], [0.72, 1.08, 1], {
+
+  // A clear, readable build: anchor -> shaft -> integrated arrowhead -> settle.
+  const intro = ease(frame, 0, 12);
+  const draw = ease(frame, 12, 126);
+  const headIn = ease(frame, 112, 143);
+  const settle = ease(frame, 143, 166);
+  const outro = interpolate(frame, [276, 299], [1, 0], clamp);
+  const opacity = intro * outro;
+  const pulse = 0.5 + 0.5 * Math.sin((frame - 166) * Math.PI / 30);
+  const headScale = interpolate(frame, [112, 145, 166], [0.78, 1.045, 1], {
     ...clamp,
-    easing: Easing.out(Easing.back(1.25)),
+    easing: Easing.out(Easing.back(1.12)),
   });
-  const tailScale = interpolate(frame, [0, 16, 30], [0.2, 1.12, 1], {
+  const anchorScale = interpolate(frame, [0, 17, 30], [0.65, 1.08, 1], {
     ...clamp,
-    easing: Easing.out(Easing.back(1.5)),
+    easing: Easing.out(Easing.back(1.15)),
   });
-  const opacity = Math.min(easeOut(frame, 0, 10), exit);
+
+  // Explicit dash segment length reveals from the path's first point to its last.
+  const revealDash = `${Math.max(0.0001, draw)} 1`;
 
   return (
     <AbsoluteFill style={{backgroundColor: "#00FF00", overflow: "hidden"}}>
-      <svg width="100%" height="100%" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet"
-        style={{position: "absolute", inset: 0}}>
+      <svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 1920 1080"
+        preserveAspectRatio="xMidYMid meet"
+        style={{position: "absolute", inset: 0}}
+      >
         <defs>
-          <linearGradient id="arrowFace" x1="0%" y1="0%" x2="0%" y2="100%">
+          <linearGradient id="shaftBody" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#FFFFFF"/>
-            <stop offset="52%" stopColor="#F4FCFF"/>
-            <stop offset="100%" stopColor="#BCEEFF"/>
+            <stop offset="48%" stopColor="#F8FDFF"/>
+            <stop offset="100%" stopColor="#B8EFFF"/>
           </linearGradient>
-          <linearGradient id="arrowEdge" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#E8FFFF"/>
-            <stop offset="100%" stopColor="#54CFF5"/>
+          <linearGradient id="shaftRim" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#F4FFFF"/>
+            <stop offset="100%" stopColor="#36BFEA"/>
           </linearGradient>
-          <filter id="softEdge" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="3.2" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
+          <linearGradient id="headFace" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF"/>
+            <stop offset="100%" stopColor="#BDEEFF"/>
+          </linearGradient>
         </defs>
 
         <g opacity={opacity}>
-          {/* The shaft is drawn from its tail toward the arrowhead. */}
-          <path d={SHAFT} fill="none" stroke="#07566C" strokeWidth="29"
+          {/* Layered, crisp shaft: dark keyline, luminous rim, satin face, fine highlight. */}
+          <path d={SHAFT} fill="none" stroke="#064B61" strokeWidth="34"
             strokeLinecap="round" strokeLinejoin="round"
-            pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw}/>
-          <path d={SHAFT} fill="none" stroke="url(#arrowEdge)" strokeWidth="22"
-            strokeLinecap="round" strokeLinejoin="round" filter="url(#softEdge)"
-            pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw}/>
-          <path d={SHAFT} fill="none" stroke="url(#arrowFace)" strokeWidth="15"
+            pathLength={1} strokeDasharray={revealDash} strokeDashoffset={0}/>
+          <path d={SHAFT} fill="none" stroke="url(#shaftRim)" strokeWidth="27"
             strokeLinecap="round" strokeLinejoin="round"
-            pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw}/>
+            pathLength={1} strokeDasharray={revealDash} strokeDashoffset={0}/>
+          <path d={SHAFT} fill="none" stroke="url(#shaftBody)" strokeWidth="20"
+            strokeLinecap="round" strokeLinejoin="round"
+            pathLength={1} strokeDasharray={revealDash} strokeDashoffset={0}/>
           <path d={SHAFT} fill="none" stroke="#FFFFFF" strokeWidth="2.5"
-            strokeLinecap="round" opacity={0.9}
-            pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw}/>
+            strokeLinecap="round" opacity={0.92}
+            pathLength={1} strokeDasharray={revealDash} strokeDashoffset={0}/>
 
-          {/* Endpoint marker at the beginning of the trajectory. */}
-          <g transform={`translate(420 755) scale(${tailScale})`} opacity={draw}>
-            <circle r="25" fill="none" stroke="#FFFFFF" strokeWidth="3" opacity="0.95"/>
-            <circle r="8" fill="#FFFFFF"/>
-            <circle r={34 + pulse * 8} fill="none" stroke="#C9F5FF"
-              strokeWidth="2" opacity={0.55 * (1 - easeOut(frame, 35, 62))}/>
+          {/* Tail anchor gives the overlay a deliberate visual starting point. */}
+          <g transform={`translate(365 770) scale(${anchorScale})`} opacity={intro}>
+            <circle r="24" fill="none" stroke="#064B61" strokeWidth="8"/>
+            <circle r="19" fill="none" stroke="#FFFFFF" strokeWidth="3"/>
+            <circle r="7" fill="#FFFFFF"/>
+            <circle r={34 + pulse * 7} fill="none" stroke="#DDF8FF"
+              strokeWidth="2.5" opacity={0.62 * (1 - ease(frame, 34, 65))}/>
           </g>
 
-          {/* Filled arrowhead aligned to the shaft's final tangent (approximately -30 degrees). */}
-          <g transform={`translate(1455 260) rotate(-30) scale(${headScale})`}
-            opacity={headReveal}>
-            <path d="M 4 0 L -112 -62 L -88 0 L -112 62 Z"
-              fill="#07566C" stroke="#07566C" strokeWidth="13"
+          {/* Arrowhead points along the final tangent of the curved shaft (-18 degrees). */}
+          <g
+            transform={`translate(1520 245) rotate(-18) scale(${headScale})`}
+            opacity={headIn}
+          >
+            <path d="M 0 0 L -128 -69 L -99 0 L -128 69 Z"
+              fill="#064B61" stroke="#064B61" strokeWidth="12"
               strokeLinejoin="round"/>
-            <path d="M 4 0 L -106 -55 L -82 0 L -106 55 Z"
-              fill="url(#arrowFace)" stroke="url(#arrowEdge)" strokeWidth="5"
+            <path d="M -3 0 L -119 -61 L -92 0 L -119 61 Z"
+              fill="url(#headFace)" stroke="url(#shaftRim)" strokeWidth="4.5"
               strokeLinejoin="round"/>
-            <path d="M -91 -43 L -25 0 L -91 43"
+            <path d="M -103 -46 L -34 0 L -103 46"
               fill="none" stroke="#FFFFFF" strokeWidth="2.5"
-              strokeLinecap="round" strokeLinejoin="round" opacity="0.9"/>
+              strokeLinecap="round" strokeLinejoin="round" opacity="0.95"/>
           </g>
 
-          {/* Restrained confirmation pulse around the tip. */}
-          <circle cx="1455" cy="260" r={20 + pulse * 7} fill="none"
-            stroke="#FFFFFF" strokeWidth="2.5"
-            opacity={0.38 * settle * (1 - easeOut(frame, 225, 255))}/>
+          {/* Small terminal glint resolves the motion without a heavy glow effect. */}
+          <g opacity={settle * (1 - ease(frame, 236, 260))}>
+            <circle cx="1520" cy="245" r={18 + pulse * 5} fill="none"
+              stroke="#FFFFFF" strokeWidth="2.5" opacity={0.55}/>
+            <circle cx="1520" cy="245" r="4" fill="#FFFFFF"/>
+          </g>
         </g>
       </svg>
     </AbsoluteFill>
