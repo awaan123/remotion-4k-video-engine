@@ -1,6 +1,7 @@
 import React from "react";
 import {Composition} from "remotion";
 import {Video} from "./Video";
+import {RightDirectionalArrowLoop} from "./assets/RightDirectionalArrowLoop";
 import {ClockRapid01} from "./assets/ClockRapid01";
 import {ClockRapid04} from "./assets/ClockRapid04";
 import {ClockRapid02} from "./assets/ClockRapid02";
@@ -22,6 +23,7 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition id="Main" component={Video} durationInFrames={300} fps={30} width={3840} height={2160} />
+      <Composition id="RightDirectionalArrowLoop" component={RightDirectionalArrowLoop} durationInFrames={60} fps={30} width={3840} height={2160} />
       <Composition id="ClockRapid01" component={ClockRapid01} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="ClockRapid04" component={ClockRapid04} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="ClockRapid02" component={ClockRapid02} durationInFrames={300} fps={30} width={3840} height={2160} />
