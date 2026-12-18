@@ -80,21 +80,14 @@ const MinuteHand: React.FC = () => (
   />
 );
 
-const SecondHand: React.FC = () => (
-  <g>
-    <path d="M -3 45 L -2 -345 L 2 -345 L 3 45 Z" fill="#D52B35" />
-    <circle cx="0" cy="65" r="12" fill="#D52B35" />
-  </g>
-);
 
 export const ClockRapid01: React.FC = () => {
   const frame = useCurrentFrame();
 
-  // Exactly 10 seconds at 30 fps. Each hand completes
-  // an integer number of turns over the 300-frame cycle.
+  // Exactly 10 seconds at 30 fps. Both hands complete
+  // integer numbers of turns over the 300-frame cycle.
   const hourRotation = (frame / 300) * 360;
   const minuteRotation = (frame / 300) * 4320;
-  const secondRotation = (frame / 300) * 21600;
 
   return (
     <AbsoluteFill style={{ backgroundColor: GREEN, overflow: "hidden" }}>
@@ -118,11 +111,6 @@ export const ClockRapid01: React.FC = () => {
           </g>
         </g>
 
-        <g transform={`rotate(${secondRotation} ${CX} ${CY})`}>
-          <g transform={`translate(${CX} ${CY})`}>
-            <SecondHand />
-          </g>
-        </g>
 
         <circle cx={CX} cy={CY} r="24" fill="#17212B" />
         <circle cx={CX} cy={CY} r="9" fill="#D52B35" />
