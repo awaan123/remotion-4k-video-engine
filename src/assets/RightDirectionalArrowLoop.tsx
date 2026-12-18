@@ -33,7 +33,7 @@ export const RightDirectionalArrowLoop: React.FC = () => {
   // 60-frame seamless loop. The final frame returns to the exact resting pose.
   const phaseFrame = frame % 60;
   return (
-    <AbsoluteFill style={{backgroundColor: "transparent"}}>
+    <AbsoluteFill style={{backgroundColor: "#00FF00"}}>
       <svg
         width="100%"
         height="100%"
