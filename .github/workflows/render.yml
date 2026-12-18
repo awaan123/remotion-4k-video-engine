@@ -70,6 +70,25 @@ jobs:
       - name: Validate Remotion compositions
         run: npx remotion compositions src/index.ts
 
+      - name: Enforce minimum video duration (5 seconds)
+        env:
+          ASSET_ID: ${{ matrix.asset }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const source = fs.readFileSync("src/Root.tsx", "utf8");
+          const id = process.env.ASSET_ID;
+          const escaped = id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\      - name: Render 4K H.264 MP4
+");
+          const match = source.match(new RegExp('<Composition\\\\s+id="' + escaped + '"[^>]*durationInFrames=\\\\{(\\\\d+)\\\\}[^>]*fps=\\\\{(\\\\d+)\\\\}'));
+          if (!match) throw new Error("Could not verify duration/fps for " + id + ". Declare numeric durationInFrames and fps in src/Root.tsx.");
+          const frames = Number(match[1]);
+          const fps = Number(match[2]);
+          const seconds = frames / fps;
+          if (seconds < 5) throw new Error(id + " is " + seconds + " seconds. Every stock video must be at least 5 seconds (150 frames at 30 FPS).");
+          console.log(id + ": " + seconds + " seconds — minimum duration passed.");
+          NODE
+
       - name: Render 4K H.264 MP4
         env:
           ASSET_ID: ${{ matrix.asset }}
