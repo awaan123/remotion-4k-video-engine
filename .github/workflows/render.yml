@@ -6,7 +6,7 @@ on:
       assets:
         description: "Comma-separated registered composition IDs (1–10), e.g. CircleHighlightV01,Main"
         required: true
-        default: "CircleHighlightV01"
+        default: "Main,CircleHighlightV01,PointerCalloutV01,CornerBracketCalloutV01,DoubleArrowCompareV01"
         type: string
 
 permissions:
