@@ -5,9 +5,9 @@ const smooth = Easing.inOut(Easing.cubic);
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
 const pulse = (frame: number, start: number) => {
-  const opacity = interpolate(frame, [start, start + 3, start + 8, start + 13], [0.2, 1, 1, 0.2], {...clamp, easing: smooth});
-  const scale = interpolate(frame, [start, start + 3, start + 8, start + 13], [1, 1.12, 1.12, 1], {...clamp, easing: smooth});
-  const x = interpolate(frame, [start, start + 3, start + 8, start + 13], [0, 15, 15, 0], {...clamp, easing: smooth});
+  const opacity = interpolate(frame, [start, start + 4, start + 12, start + 18], [0.2, 1, 1, 0.2], {...clamp, easing: smooth});
+  const scale = interpolate(frame, [start, start + 4, start + 12, start + 18], [1, 1.12, 1.12, 1], {...clamp, easing: smooth});
+  const x = interpolate(frame, [start, start + 4, start + 12, start + 18], [0, 15, 15, 0], {...clamp, easing: smooth});
   return {opacity, scale, x};
 };
 
@@ -30,8 +30,8 @@ const Chevron: React.FC<{frame: number; start: number; x: number}> = ({frame, st
 
 export const RightDirectionalArrowLoop: React.FC = () => {
   const frame = useCurrentFrame();
-  // 60-frame seamless loop. The final frame returns to the exact resting pose.
-  const phaseFrame = frame % 60;
+  // Five-second seamless loop: 150 frames at 30 FPS.
+  const phaseFrame = frame % 150;
   return (
     <AbsoluteFill style={{backgroundColor: "#00FF00"}}>
       <svg
@@ -53,9 +53,9 @@ export const RightDirectionalArrowLoop: React.FC = () => {
           </filter>
         </defs>
         <g transform="translate(960 540)">
-          <Chevron frame={phaseFrame} start={7} x={-190}/>
-          <Chevron frame={phaseFrame} start={17} x={0}/>
-          <Chevron frame={phaseFrame} start={27} x={190}/>
+          <Chevron frame={phaseFrame} start={15} x={-190}/>
+          <Chevron frame={phaseFrame} start={55} x={0}/>
+          <Chevron frame={phaseFrame} start={95} x={190}/>
         </g>
       </svg>
     </AbsoluteFill>
