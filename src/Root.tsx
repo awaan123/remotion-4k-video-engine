@@ -5,50 +5,28 @@ import {CircleHighlightV01} from "./assets/CircleHighlightV01";
 import {PointerCalloutV01} from "./assets/PointerCalloutV01";
 import {CornerBracketCalloutV01} from "./assets/CornerBracketCalloutV01";
 import {DoubleArrowCompareV01} from "./assets/DoubleArrowCompareV01";
+import {
+  CloudFlow01,
+  DreamCloud01,
+  StormRise01,
+  PuffyPop01,
+  WispyDrift01,
+} from "./assets/CloudMotionCollectionV01";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      <Composition
-        id="Main"
-        component={Video}
-        durationInFrames={300}
-        fps={30}
-        width={3840}
-        height={2160}
-      />
-      <Composition
-        id="PointerCalloutV01"
-        component={PointerCalloutV01}
-        durationInFrames={240}
-        fps={30}
-        width={3840}
-        height={2160}
-      />
-      <Composition
-        id="CornerBracketCalloutV01"
-        component={CornerBracketCalloutV01}
-        durationInFrames={240}
-        fps={30}
-        width={3840}
-        height={2160}
-      />
-      <Composition
-        id="DoubleArrowCompareV01"
-        component={DoubleArrowCompareV01}
-        durationInFrames={240}
-        fps={30}
-        width={3840}
-        height={2160}
-      />
-      <Composition
-        id="CircleHighlightV01"
-        component={CircleHighlightV01}
-        durationInFrames={240}
-        fps={30}
-        width={3840}
-        height={2160}
-      />
+      <Composition id="Main" component={Video} durationInFrames={300} fps={30} width={3840} height={2160} />
+      <Composition id="PointerCalloutV01" component={PointerCalloutV01} durationInFrames={240} fps={30} width={3840} height={2160} />
+      <Composition id="CornerBracketCalloutV01" component={CornerBracketCalloutV01} durationInFrames={240} fps={30} width={3840} height={2160} />
+      <Composition id="DoubleArrowCompareV01" component={DoubleArrowCompareV01} durationInFrames={240} fps={30} width={3840} height={2160} />
+      <Composition id="CircleHighlightV01" component={CircleHighlightV01} durationInFrames={240} fps={30} width={3840} height={2160} />
+
+      <Composition id="CloudFlow01" component={CloudFlow01} durationInFrames={300} fps={30} width={3840} height={2160} />
+      <Composition id="DreamCloud01" component={DreamCloud01} durationInFrames={300} fps={30} width={3840} height={2160} />
+      <Composition id="StormRise01" component={StormRise01} durationInFrames={300} fps={30} width={3840} height={2160} />
+      <Composition id="PuffyPop01" component={PuffyPop01} durationInFrames={300} fps={30} width={3840} height={2160} />
+      <Composition id="WispyDrift01" component={WispyDrift01} durationInFrames={300} fps={30} width={3840} height={2160} />
     </>
   );
 };
