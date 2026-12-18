@@ -30,7 +30,6 @@ export const CircleHighlightV01: React.FC = () => {
   const fade = interpolate(frame, [220, 239], [1, 0], clamp);
   const overallOpacity = intro * fade;
 
-  const tipProgress = draw;
   const tipScale = interpolate(frame, [10, 20, 32, 112], [0, 1.18, 1, 0.72], {
     ...clamp,
     easing: Easing.out(Easing.back(1.1)),
@@ -73,8 +72,8 @@ export const CircleHighlightV01: React.FC = () => {
             strokeLinecap="round" opacity={0.92}
             pathLength={1} strokeDasharray={accentDash} strokeDashoffset={0}/>
 
-          {/* Moving nib marks the live end of the drawing stroke, then settles away. */}
-          <g opacity={draw * (1 - revealEase(frame, 108, 130))}
+          {/* The starting nib briefly establishes the marker's hand-drawn origin. */}
+          <g opacity={intro * (1 - revealEase(frame, 20, 38))}
             transform={`translate(1202 354) scale(${tipScale})`}>
             <circle r="10" fill="#FFFFFF"/>
             <circle r="17" fill="none" stroke="#FFFFFF" strokeWidth="2.5" opacity="0.75"/>
