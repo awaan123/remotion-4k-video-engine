@@ -70,24 +70,15 @@ jobs:
       - name: Validate Remotion compositions
         run: npx remotion compositions src/index.ts
 
-      - name: Render asset (transparent VP9 WebM or standard H.264 MP4)
+      - name: Render 4K H.264 MP4
         env:
           ASSET_ID: ${{ matrix.asset }}
         run: |
           mkdir -p out
-          if [ "$ASSET_ID" = "RightDirectionalArrowLoop" ]; then
-            npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.webm" \
-              --codec=vp9 \
-              --image-format=png \
-              --pixel-format=yuva420p \
-              --crf=18 \
-              --concurrency=2
-          else
-            npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" \
-              --codec=h264 \
-              --crf=18 \
-              --concurrency=2
-          fi
+          npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" \
+            --codec=h264 \
+            --crf=18 \
+            --concurrency=2
 
       - name: Upload rendered asset
         uses: actions/upload-artifact@v4
