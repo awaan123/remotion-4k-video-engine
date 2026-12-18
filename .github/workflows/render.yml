@@ -1,17 +1,60 @@
-name: Render 4K MP4
+name: Render 4K Asset Batch
 
 on:
   workflow_dispatch:
+    inputs:
+      assets:
+        description: "Comma-separated registered composition IDs (1–10), e.g. CircleHighlightV01,Main"
+        required: true
+        default: "CircleHighlightV01"
+        type: string
 
-concurrency:
-  group: remotion-4k-render
-  cancel-in-progress: false
+permissions:
+  contents: read
 
 jobs:
+  prepare:
+    name: Validate asset batch
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.value }}
+    steps:
+      - name: Validate requested compositions
+        id: matrix
+        env:
+          ASSETS: ${{ inputs.assets }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const assets = [...new Set((process.env.ASSETS || "")
+            .split(",")
+            .map((value) => value.trim())
+            .filter(Boolean))];
+
+          if (assets.length < 1 || assets.length > 10) {
+            throw new Error("Choose between 1 and 10 composition IDs.");
+          }
+
+          for (const asset of assets) {
+            if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(asset)) {
+              throw new Error("Invalid composition ID: " + asset);
+            }
+          }
+
+          const matrix = JSON.stringify({asset: assets});
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `value=${matrix}\n`);
+          console.log("Validated batch:", assets.join(", "));
+          NODE
+
   render:
-    name: Render video
+    name: Render ${{ matrix.asset }}
+    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -20,25 +63,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Validate composition
+      - name: Validate Remotion compositions
         run: npx remotion compositions src/index.ts
 
       - name: Render 4K H.264 MP4
+        env:
+          ASSET_ID: ${{ matrix.asset }}
         run: |
           mkdir -p out
-          npx remotion render src/index.ts Main out/video.mp4 \
+          npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" \
             --codec=h264 \
             --crf=18 \
             --concurrency=2
 
-      - name: Upload finished MP4
+      - name: Upload this asset's MP4
         uses: actions/upload-artifact@v4
         with:
-          name: finished-video-mp4
-          path: out/video.mp4
+          name: ${{ matrix.asset }}-mp4
+          path: out/${{ matrix.asset }}.mp4
           if-no-files-found: error
           retention-days: 1
