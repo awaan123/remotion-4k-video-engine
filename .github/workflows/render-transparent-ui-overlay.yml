@@ -1,42 +1,11 @@
-name: Render Transparent UI Overlay
+name: Render Remotion Composition (ProRes 4444 Alpha)
 on:
   workflow_dispatch:
     inputs:
-      asset:
-        description: "Composition ID to render as a transparent ProRes 4444 MOV"
+      composition_id:
+        description: "Paste the exact Remotion composition ID (for example: SlowPaperTearMacroV01)"
         required: true
-        type: choice
-        options:
-          - PaperTextureMacroV01
-          - SlowPaperTearMacroV01
-          - TornPaperRevealV01
-          - PaperPeelRevealV01
-          - CrumpledPaperDropV01
-          - LayeredPaperStackV01
-          - CutoutLetterAssemblyV01
-          - PaperStampPressV01
-          - StickerPeelPopV01
-          - PaperFoldUnfoldV01
-          - CurvedArrowAlphaV01
-          - StraightArrowAlphaV01
-          - DoubleArrowAlphaV01
-          - CircleTraceAlphaV01
-          - BoxTraceAlphaV01
-          - CornerFocusAlphaV01
-          - LeaderCalloutAlphaV01
-          - NumberPinAlphaV01
-          - MagnifierAlphaV01
-          - TargetPulseAlphaV01
-          - UnderlineSweepAlphaV01
-          - DashedConnectorAlphaV01
-          - StepSequenceAlphaV01
-          - CheckPointerAlphaV01
-          - CrosshairAlphaV01
-          - RoundedHighlightAlphaV01
-          - ChevronArrowAlphaV01
-          - MeasureBracketAlphaV01
-          - FocusRingAlphaV01
-          - AnnotationPinAlphaV01
+        type: string
 
 permissions:
   contents: read
@@ -56,26 +25,30 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Ensure FFmpeg tools are available
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Validate composition
+      - name: Validate composition ID
         env:
-          ASSET_ID: ${{ inputs.asset }}
+          COMPOSITION_ID: ${{ inputs.composition_id }}
         run: |
-          npx remotion compositions src/index.ts
-          npx remotion compositions src/index.ts | grep -F "$ASSET_ID"
+          if [[ ! "$COMPOSITION_ID" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::Invalid composition ID. Paste the exact ID using letters, numbers, underscores or hyphens only."
+            exit 1
+          fi
+
+          AVAILABLE_IDS="$(npx remotion compositions src/index.ts --quiet)"
+          if ! printf '%s\n' "$AVAILABLE_IDS" | tr ' ' '\n' | grep -Fxq -- "$COMPOSITION_ID"; then
+            echo "::error::Composition ID '$COMPOSITION_ID' was not found in this repository."
+            echo "Available composition IDs:"
+            printf '%s\n' "$AVAILABLE_IDS" | tr ' ' '\n'
+            exit 1
+          fi
+
+          echo "Composition ID validated: $COMPOSITION_ID"
+          echo "ASSET_ID=$COMPOSITION_ID" >> "$GITHUB_ENV"
       - name: Render 4K ProRes 4444 with alpha
-        env:
-          ASSET_ID: ${{ inputs.asset }}
         run: |
           mkdir -p out
-          npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mov" \
-            --codec=prores \
-            --prores-profile=4444 \
-            --image-format=png \
-            --pixel-format=yuva444p10le \
-            --concurrency=2
+          npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mov" --codec=prores --prores-profile=4444 --image-format=png --pixel-format=yuva444p10le --concurrency=2
       - name: Verify real alpha channel
-        env:
-          ASSET_ID: ${{ inputs.asset }}
         run: |
           PIX_FMT="$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=nw=1:nk=1 "out/$ASSET_ID.mov")"
           CODEC="$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=nw=1:nk=1 "out/$ASSET_ID.mov")"
@@ -86,7 +59,7 @@ jobs:
       - name: Upload transparent MOV
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.asset }}-transparent-prores4444
-          path: out/${{ inputs.asset }}.mov
+          name: ${{ inputs.composition_id }}-transparent-prores4444
+          path: out/${{ inputs.composition_id }}.mov
           if-no-files-found: error
           retention-days: 1
