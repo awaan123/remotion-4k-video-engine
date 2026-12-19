@@ -1,0 +1,89 @@
+name: Render Procedural Background Batch
+
+on:
+  workflow_dispatch:
+    inputs:
+      assets:
+        description: "Comma-separated background IDs (1–6)"
+        required: true
+        default: "CellularVolcanicPatternV01,LayeredAmberTopographicWavesV01,ObsidianAngularInterferenceV01,GraphiteRadialReliefPatternV01,CopperOrganicBranchingPatternV01,GarnetFlowingRibbonPatternV01"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.value }}
+    steps:
+      - name: Validate requested background IDs
+        id: matrix
+        env:
+          ASSETS: ${{ inputs.assets }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const allowed = new Set([
+            "CellularVolcanicPatternV01",
+            "LayeredAmberTopographicWavesV01",
+            "ObsidianAngularInterferenceV01",
+            "GraphiteRadialReliefPatternV01",
+            "CopperOrganicBranchingPatternV01",
+            "GarnetFlowingRibbonPatternV01"
+          ]);
+          const assets = [...new Set((process.env.ASSETS || "").split(",").map(x => x.trim()).filter(Boolean))];
+          if (assets.length < 1 || assets.length > 6) throw new Error("Select between 1 and 6 background IDs.");
+          for (const id of assets) if (!allowed.has(id)) throw new Error("Unknown background ID: " + id);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "value=" + JSON.stringify({asset: assets}) + "\n");
+          console.log("Validated:", assets.join(", "));
+          NODE
+
+  render:
+    name: Render video and still — ${{ matrix.asset }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate composition registration
+        run: npx remotion compositions src/index.ts
+      - name: Render seamless 4K H.264 video
+        env:
+          ASSET_ID: ${{ matrix.asset }}
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" --codec=h264 --crf=18 --concurrency=2
+      - name: Render matching 4K JPEG still at clean keyframe
+        env:
+          ASSET_ID: ${{ matrix.asset }}
+        run: |
+          npx remotion still src/index.ts "$ASSET_ID" "out/$ASSET_ID.jpg" --frame=0 --image-format=jpeg --jpeg-quality=96
+      - name: Verify output files exist
+        env:
+          ASSET_ID: ${{ matrix.asset }}
+        run: |
+          test -s "out/$ASSET_ID.mp4"
+          test -s "out/$ASSET_ID.jpg"
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of default=noprint_wrappers=1 "out/$ASSET_ID.mp4"
+      - name: Upload video and still
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}-video-and-still
+          path: |
+            out/${{ matrix.asset }}.mp4
+            out/${{ matrix.asset }}.jpg
+          if-no-files-found: error
+          retention-days: 3
