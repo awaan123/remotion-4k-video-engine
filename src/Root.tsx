@@ -22,6 +22,10 @@ import {CornerBracketCalloutV01} from "./assets/CornerBracketCalloutV01";
 import {DoubleArrowCompareV01} from "./assets/DoubleArrowCompareV01";
 import {CloudFlow01, DreamCloud01, StormRise01, PuffyPop01, WispyDrift01} from "./assets/CloudMotionCollectionV01";
 import {
+  TornPaperRevealV01, PaperPeelRevealV01, CrumpledPaperDropV01, LayeredPaperStackV01,
+  CutoutLetterAssemblyV01, PaperStampPressV01, StickerPeelPopV01, PaperFoldUnfoldV01,
+} from "./assets/PaperTornCutoutCollectionV01";
+import {
   CurvedArrowAlphaV01, StraightArrowAlphaV01, DoubleArrowAlphaV01, CircleTraceAlphaV01,
   BoxTraceAlphaV01, CornerFocusAlphaV01, LeaderCalloutAlphaV01, NumberPinAlphaV01,
   MagnifierAlphaV01, TargetPulseAlphaV01, UnderlineSweepAlphaV01, DashedConnectorAlphaV01,
@@ -58,6 +62,14 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="PuffyPop01" component={PuffyPop01} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="WispyDrift01" component={WispyDrift01} durationInFrames={300} fps={30} width={3840} height={2160} />
       {[
+        ["TornPaperRevealV01", TornPaperRevealV01],
+        ["PaperPeelRevealV01", PaperPeelRevealV01],
+        ["CrumpledPaperDropV01", CrumpledPaperDropV01],
+        ["LayeredPaperStackV01", LayeredPaperStackV01],
+        ["CutoutLetterAssemblyV01", CutoutLetterAssemblyV01],
+        ["PaperStampPressV01", PaperStampPressV01],
+        ["StickerPeelPopV01", StickerPeelPopV01],
+        ["PaperFoldUnfoldV01", PaperFoldUnfoldV01],
         ["CurvedArrowAlphaV01", CurvedArrowAlphaV01],
         ["StraightArrowAlphaV01", StraightArrowAlphaV01],
         ["DoubleArrowAlphaV01", DoubleArrowAlphaV01],
