@@ -1,0 +1,27 @@
+name: Validate UI Overlay Collection
+on:
+  push:
+    branches:
+      - feature/ui-overlays-alpha-collection-01
+  pull_request:
+    paths:
+      - "src/assets/AnimatedArrowsCalloutsAlphaV01.tsx"
+      - "src/Root.tsx"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/validate-ui-overlay.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Bundle and validate all Remotion compositions
+        run: npx remotion compositions src/index.ts

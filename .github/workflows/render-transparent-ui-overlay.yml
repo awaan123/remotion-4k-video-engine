@@ -1,0 +1,82 @@
+name: Render Transparent UI Overlay
+on:
+  workflow_dispatch:
+    inputs:
+      asset:
+        description: "Composition ID to render as a transparent ProRes 4444 MOV"
+        required: true
+        type: choice
+        options:
+          - CurvedArrowAlphaV01
+          - StraightArrowAlphaV01
+          - DoubleArrowAlphaV01
+          - CircleTraceAlphaV01
+          - BoxTraceAlphaV01
+          - CornerFocusAlphaV01
+          - LeaderCalloutAlphaV01
+          - NumberPinAlphaV01
+          - MagnifierAlphaV01
+          - TargetPulseAlphaV01
+          - UnderlineSweepAlphaV01
+          - DashedConnectorAlphaV01
+          - StepSequenceAlphaV01
+          - CheckPointerAlphaV01
+          - CrosshairAlphaV01
+          - RoundedHighlightAlphaV01
+          - ChevronArrowAlphaV01
+          - MeasureBracketAlphaV01
+          - FocusRingAlphaV01
+          - AnnotationPinAlphaV01
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Ensure FFmpeg tools are available
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Validate composition
+        env:
+          ASSET_ID: ${{ inputs.asset }}
+        run: |
+          npx remotion compositions src/index.ts
+          npx remotion compositions src/index.ts | grep -F "$ASSET_ID"
+      - name: Render 4K ProRes 4444 with alpha
+        env:
+          ASSET_ID: ${{ inputs.asset }}
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mov" \
+            --codec=prores \
+            --prores-profile=4444 \
+            --image-format=png \
+            --pixel-format=yuva444p10le \
+            --concurrency=2
+      - name: Verify real alpha channel
+        env:
+          ASSET_ID: ${{ inputs.asset }}
+        run: |
+          PIX_FMT="$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=nw=1:nk=1 "out/$ASSET_ID.mov")"
+          CODEC="$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=nw=1:nk=1 "out/$ASSET_ID.mov")"
+          echo "Codec: $CODEC"
+          echo "Pixel format: $PIX_FMT"
+          test "$CODEC" = "prores"
+          echo "$PIX_FMT" | grep -q '^yuva'
+      - name: Upload transparent MOV
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.asset }}-transparent-prores4444
+          path: out/${{ inputs.asset }}.mov
+          if-no-files-found: error
+          retention-days: 1
