@@ -7,6 +7,14 @@ on:
         required: true
         type: choice
         options:
+          - TornPaperRevealV01
+          - PaperPeelRevealV01
+          - CrumpledPaperDropV01
+          - LayeredPaperStackV01
+          - CutoutLetterAssemblyV01
+          - PaperStampPressV01
+          - StickerPeelPopV01
+          - PaperFoldUnfoldV01
           - CurvedArrowAlphaV01
           - StraightArrowAlphaV01
           - DoubleArrowAlphaV01
