@@ -1,0 +1,140 @@
+name: Render Pattern Batch
+
+on:
+  workflow_dispatch:
+    inputs:
+      collection:
+        description: "Pattern collection (sub-niche)"
+        required: true
+        default: "MemphisBauhausDeco"
+        type: choice
+        options:
+          - MemphisBauhausDeco
+      batch:
+        description: "Which 10 of the 20 loops to render (GitHub free minutes are limited, so batches are capped at 10)"
+        required: true
+        default: "01-10"
+        type: choice
+        options:
+          - "01-10"
+          - "11-20"
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Validate catalog and build batch
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.value }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate pattern catalog and metadata rules
+        run: node --experimental-strip-types --no-warnings scripts/validate-patterns.mjs
+
+      - name: Build composition id list
+        id: matrix
+        env:
+          COLLECTION: ${{ inputs.collection }}
+          BATCH: ${{ inputs.batch }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const collection = process.env.COLLECTION || "";
+          const [from, to] = (process.env.BATCH || "").split("-").map(Number);
+          if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(collection)) throw new Error("Invalid collection: " + collection);
+          if (!(from >= 1 && to <= 20 && to >= from && to - from + 1 <= 10)) throw new Error("Invalid batch range.");
+          const assets = [];
+          for (let n = from; n <= to; n++) assets.push(collection + String(n).padStart(2, "0"));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `value=${JSON.stringify({asset: assets})}\n`);
+          console.log("Batch:", assets.join(", "));
+          NODE
+
+  render:
+    name: Render ${{ matrix.asset }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate Remotion compositions
+        run: npx remotion compositions src/index.ts
+
+      - name: Render 4K H.264 MP4 (3840x2160, 30 fps, 10 s loop)
+        env:
+          ASSET_ID: ${{ matrix.asset }}
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" \
+            --codec=h264 \
+            --crf=18 \
+            --image-format=png \
+            --pixel-format=yuv420p \
+            --concurrency=2
+
+      - name: Verify the MP4 with ffprobe
+        env:
+          ASSET_ID: ${{ matrix.asset }}
+        run: |
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -show_entries format=duration \
+            -of default=nw=1 "out/$ASSET_ID.mp4"
+
+      - name: Upload this asset's MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}-mp4
+          path: out/${{ matrix.asset }}.mp4
+          if-no-files-found: error
+          retention-days: 3
+
+  package:
+    name: Bundle upload pack (MP4s + Adobe Stock CSV)
+    needs: render
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download every MP4 rendered in this run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-mp4"
+          path: pack
+          merge-multiple: true
+
+      - name: Add the Adobe Stock metadata CSV
+        run: |
+          cp metadata/pattern-assets-adobe-stock.csv pack/
+          ls -la pack
+
+      - name: Upload the single download pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: adobe-upload-pack
+          path: pack/
+          if-no-files-found: error
+          retention-days: 7
