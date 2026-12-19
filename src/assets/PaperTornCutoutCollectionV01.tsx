@@ -158,13 +158,13 @@ export const StickerPeelPopV01: React.FC = () => {
 
 export const PaperFoldUnfoldV01: React.FC = () => {
   const f=useCurrentFrame(), out=fadeOut(f), p=ease(f,8,90);
-  const angle=interpolate(f,[0,90,150],[88,0,0],clamp);
+  const fold=interpolate(f,[0,90,150],[.04,1,1],{...clamp,easing:Easing.bezier(0.2,0.8,0.2,1)});
   return <Stage opacity={out}>
     <g transform="translate(560 270)" opacity={p}>
       <rect x="0" y="0" width="800" height="540" fill="#000" opacity=".18" filter="url(#paperShadow)"/>
       <rect x="0" y="0" width="800" height="540" fill="url(#paperFace)" stroke="#CFC6B8" strokeWidth="5"/>
       <path d={`M 400 0 L 400 540`} stroke="#B8AEA0" strokeWidth="5" strokeDasharray="12 12"/>
-      <g transform={`translate(400 0) perspective(1000px) rotateY(${angle})`}>
+      <g transform={`translate(400 0) scaleX(${fold})`}>
         <path d="M 0 0 L 400 0 L 400 540 L 0 540 Z" fill="#E5DCCE" stroke="#BEB4A6" strokeWidth="5"/>
         <path d="M 40 70 H 350 M 40 135 H 300 M 40 200 H 350" stroke="#B4AA9D" strokeWidth="12" strokeLinecap="round"/>
       </g>
