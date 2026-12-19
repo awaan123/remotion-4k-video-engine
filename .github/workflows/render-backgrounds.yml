@@ -58,6 +58,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: TypeScript validation
+        run: npx tsc --noEmit
       - name: Validate composition registration
         run: npx remotion compositions src/index.ts
       - name: Render seamless 4K H.264 video
