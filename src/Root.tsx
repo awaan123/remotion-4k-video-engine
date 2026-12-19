@@ -22,6 +22,7 @@ import {CornerBracketCalloutV01} from "./assets/CornerBracketCalloutV01";
 import {DoubleArrowCompareV01} from "./assets/DoubleArrowCompareV01";
 import {CloudFlow01, DreamCloud01, StormRise01, PuffyPop01, WispyDrift01} from "./assets/CloudMotionCollectionV01";
 import {PaperTextureMacroV01} from "./assets/PaperTextureMacroV01";
+import {SlowPaperTearMacroV01} from "./assets/SlowPaperTearMacroV01";
 import {
   TornPaperRevealV01, PaperPeelRevealV01, CrumpledPaperDropV01, LayeredPaperStackV01,
   CutoutLetterAssemblyV01, PaperStampPressV01, StickerPeelPopV01, PaperFoldUnfoldV01,
@@ -47,6 +48,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CopperOrganicBranchingPatternV01" component={CopperOrganicBranchingPatternV01} durationInFrames={450} fps={30} width={3840} height={2160} />
       <Composition id="GarnetFlowingRibbonPatternV01" component={GarnetFlowingRibbonPatternV01} durationInFrames={450} fps={30} width={3840} height={2160} />
       <Composition id="Main" component={Video} durationInFrames={300} fps={30} width={3840} height={2160} />
+      <Composition id="SlowPaperTearMacroV01" component={SlowPaperTearMacroV01} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="RightDirectionalArrowLoop" component={RightDirectionalArrowLoop} durationInFrames={150} fps={30} width={3840} height={2160} />
       <Composition id="ClockRapid01" component={ClockRapid01} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="ClockRapid04" component={ClockRapid04} durationInFrames={300} fps={30} width={3840} height={2160} />
