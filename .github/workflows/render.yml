@@ -26,12 +26,12 @@ jobs:
     name: Validate asset batch
     runs-on: ubuntu-latest
     outputs:
-      matrix: \${{ steps.matrix.outputs.value }}
+      matrix: ${{ steps.matrix.outputs.value }}
     steps:
       - name: Validate requested compositions
         id: matrix
         env:
-          ASSETS: \${{ inputs.assets }}
+          ASSETS: ${{ inputs.assets }}
         run: |
           node <<'NODE'
           const fs = require("node:fs");
@@ -48,19 +48,19 @@ jobs:
             }
           }
           const matrix = JSON.stringify({asset: assets});
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, \`value=\${matrix}\\n\`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "value=" + matrix + String.fromCharCode(10));
           console.log("Validated batch:", assets.join(", "));
           NODE
 
   render:
-    name: Render \${{ matrix.asset }}
+    name: Render ${{ matrix.asset }}
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 2
-      matrix: \${{ fromJSON(needs.prepare.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -74,8 +74,8 @@ jobs:
         run: npx remotion compositions src/index.ts
       - name: Render selected output format
         env:
-          ASSET_ID: \${{ matrix.asset }}
-          OUTPUT_FORMAT: \${{ inputs.format }}
+          ASSET_ID: ${{ matrix.asset }}
+          OUTPUT_FORMAT: ${{ inputs.format }}
         run: |
           mkdir -p out
           case "$OUTPUT_FORMAT" in
@@ -98,7 +98,7 @@ jobs:
           esac
           OUTPUT="out/$ASSET_ID.$EXT"
           echo "Rendering $ASSET_ID as $OUTPUT_FORMAT -> $OUTPUT"
-          npx remotion render src/index.ts "$ASSET_ID" "$OUTPUT" "\${FLAGS[@]}" --concurrency=2
+          npx remotion render src/index.ts "$ASSET_ID" "$OUTPUT" "${FLAGS[@]}" --concurrency=2
           echo "Checking rendered stream metadata..."
           ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,pix_fmt,width,height,r_frame_rate -of default=noprint_wrappers=1 "$OUTPUT"
           PIX_FMT=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "$OUTPUT")
@@ -113,7 +113,7 @@ jobs:
       - name: Upload rendered asset
         uses: actions/upload-artifact@v4
         with:
-          name: \${{ matrix.asset }}-\${{ inputs.format }}
-          path: out/\${{ matrix.asset }}.*
+          name: ${{ matrix.asset }}-${{ inputs.format }}
+          path: out/${{ matrix.asset }}.*
           if-no-files-found: error
           retention-days: 1
