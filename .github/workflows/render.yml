@@ -4,10 +4,19 @@ on:
   workflow_dispatch:
     inputs:
       assets:
-        description: "Comma-separated registered composition IDs (1–10), e.g. CircleHighlightV01,Main"
+        description: "Comma-separated registered composition IDs (1–10)"
         required: true
-        default: "CloudFlow01,DreamCloud01,StormRise01,PuffyPop01,WispyDrift01"
+        default: "RedMarkerCircle,WhiteChalkArrow,FeltMarkerUnderline,CurvedPointerArrow,DoodleSparkles"
         type: string
+      format:
+        description: "Output format (alpha formats preserve transparency)"
+        required: true
+        default: "prores-4444-alpha"
+        type: choice
+        options:
+          - prores-4444-alpha
+          - webm-vp9-alpha
+          - h264-mp4
 
 permissions:
   contents: read
@@ -30,19 +39,16 @@ jobs:
             .split(",")
             .map((value) => value.trim())
             .filter(Boolean))];
-
           if (assets.length < 1 || assets.length > 10) {
             throw new Error("Choose between 1 and 10 composition IDs.");
           }
-
           for (const asset of assets) {
             if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(asset)) {
               throw new Error("Invalid composition ID: " + asset);
             }
           }
-
           const matrix = JSON.stringify({asset: assets});
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `value=${matrix}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "value=" + matrix + String.fromCharCode(10));
           console.log("Validated batch:", assets.join(", "));
           NODE
 
@@ -53,37 +59,61 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 2
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-
       - name: Validate Remotion compositions
         run: npx remotion compositions src/index.ts
-
-      - name: Render 4K H.264 MP4
+      - name: Render selected output format
         env:
           ASSET_ID: ${{ matrix.asset }}
+          OUTPUT_FORMAT: ${{ inputs.format }}
         run: |
           mkdir -p out
-          npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" \
-            --codec=h264 \
-            --crf=18 \
-            --concurrency=2
-
+          case "$OUTPUT_FORMAT" in
+            prores-4444-alpha)
+              EXT="mov"
+              FLAGS=(--codec=prores --prores-profile=4444 --pixel-format=yuva444p10le --image-format=png)
+              ;;
+            webm-vp9-alpha)
+              EXT="webm"
+              FLAGS=(--codec=vp9 --pixel-format=yuva420p --image-format=png)
+              ;;
+            h264-mp4)
+              EXT="mp4"
+              FLAGS=(--codec=h264 --pixel-format=yuv420p --crf=18)
+              ;;
+            *)
+              echo "Unsupported output format: $OUTPUT_FORMAT" >&2
+              exit 1
+              ;;
+          esac
+          OUTPUT="out/$ASSET_ID.$EXT"
+          echo "Rendering $ASSET_ID as $OUTPUT_FORMAT -> $OUTPUT"
+          npx remotion render src/index.ts "$ASSET_ID" "$OUTPUT" "${FLAGS[@]}" --concurrency=2
+          echo "Checking rendered stream metadata..."
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,pix_fmt,width,height,r_frame_rate -of default=noprint_wrappers=1 "$OUTPUT"
+          PIX_FMT=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "$OUTPUT")
+          if [[ "$OUTPUT_FORMAT" == "prores-4444-alpha" && "$PIX_FMT" != yuva444p10le ]]; then
+            echo "Expected ProRes alpha pixel format yuva444p10le, received: $PIX_FMT" >&2
+            exit 1
+          fi
+          if [[ "$OUTPUT_FORMAT" == "webm-vp9-alpha" && "$PIX_FMT" != yuva420p ]]; then
+            echo "Expected WebM alpha pixel format yuva420p, received: $PIX_FMT" >&2
+            exit 1
+          fi
       - name: Upload rendered asset
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.asset }}-render
+          name: ${{ matrix.asset }}-${{ inputs.format }}
           path: out/${{ matrix.asset }}.*
           if-no-files-found: error
           retention-days: 1
