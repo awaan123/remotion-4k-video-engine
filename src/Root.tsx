@@ -1,6 +1,7 @@
 import React from "react";
 import {Composition} from "remotion";
 import {Video} from "./Video";
+import {GreenScreenAutoRegistry} from "./assets/GreenScreenAutoRegistry";
 import {CellularVolcanicPatternV01} from "./assets/CellularVolcanicPatternV01";
 import {LayeredAmberTopographicWavesV01} from "./assets/LayeredAmberTopographicWavesV01";
 import {ObsidianAngularInterferenceV01} from "./assets/ObsidianAngularInterferenceV01";
@@ -48,6 +49,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CopperOrganicBranchingPatternV01" component={CopperOrganicBranchingPatternV01} durationInFrames={450} fps={30} width={3840} height={2160} />
       <Composition id="GarnetFlowingRibbonPatternV01" component={GarnetFlowingRibbonPatternV01} durationInFrames={450} fps={30} width={3840} height={2160} />
       <Composition id="Main" component={Video} durationInFrames={300} fps={30} width={3840} height={2160} />
+      <GreenScreenAutoRegistry />
       <Composition id="SlowPaperTearMacroV01" component={SlowPaperTearMacroV01} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="RightDirectionalArrowLoop" component={RightDirectionalArrowLoop} durationInFrames={150} fps={30} width={3840} height={2160} />
       <Composition id="ClockRapid01" component={ClockRapid01} durationInFrames={300} fps={30} width={3840} height={2160} />
