@@ -82,14 +82,14 @@ jobs:
       - name: Validate Remotion compositions
         run: npx remotion compositions src/index.ts
 
-      - name: Render 4K H.264 MP4 (3840x2160, 30 fps, 10 s loop)
+      - name: Render 4K H.264 MP4 (3840x2160, 30 fps, 10 s loop, 80 Mbps target)
         env:
           ASSET_ID: ${{ matrix.asset }}
         run: |
           mkdir -p out
           npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" \
             --codec=h264 \
-            --crf=18 \
+            --video-bitrate=80M \
             --image-format=png \
             --pixel-format=yuv420p \
             --concurrency=2
@@ -108,13 +108,16 @@ jobs:
           name: ${{ matrix.asset }}-mp4
           path: out/${{ matrix.asset }}.mp4
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
 
   package:
     name: Bundle upload pack (MP4s + Adobe Stock CSV)
     needs: render
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -138,3 +141,16 @@ jobs:
           path: pack/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Delete the per-asset artifacts (the pack replaces them, saves storage quota)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --paginate \
+            --jq '.artifacts[] | select(.name | endswith("-mp4")) | .id' |
+          while read -r id; do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted artifact $id"
+          done
