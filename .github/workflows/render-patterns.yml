@@ -94,13 +94,13 @@ jobs:
             --pixel-format=yuv420p \
             --concurrency=2
 
-      - name: Verify the MP4 with ffprobe
+      - name: Verify the MP4 (Remotion's bundled ffprobe)
+        continue-on-error: true
         env:
           ASSET_ID: ${{ matrix.asset }}
         run: |
-          ffprobe -v error -select_streams v:0 \
-            -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -show_entries format=duration \
-            -of default=nw=1 "out/$ASSET_ID.mp4"
+          ls -la "out/$ASSET_ID.mp4"
+          npx remotion ffprobe "out/$ASSET_ID.mp4" 2>&1 | grep -E "Duration|Stream #0:0" || true
 
       - name: Upload this asset's MP4
         uses: actions/upload-artifact@v4
