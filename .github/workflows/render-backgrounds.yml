@@ -73,6 +73,10 @@ jobs:
           ASSET_ID: ${{ matrix.asset }}
         run: |
           npx remotion still src/index.ts "$ASSET_ID" "out/$ASSET_ID.jpg" --frame=0 --image-format=jpeg --jpeg-quality=96
+      - name: Install FFmpeg validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Verify output files exist
         env:
           ASSET_ID: ${{ matrix.asset }}
