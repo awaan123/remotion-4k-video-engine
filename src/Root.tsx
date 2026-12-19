@@ -20,13 +20,14 @@ import {CircleHighlightV01} from "./assets/CircleHighlightV01";
 import {PointerCalloutV01} from "./assets/PointerCalloutV01";
 import {CornerBracketCalloutV01} from "./assets/CornerBracketCalloutV01";
 import {DoubleArrowCompareV01} from "./assets/DoubleArrowCompareV01";
+import {CloudFlow01, DreamCloud01, StormRise01, PuffyPop01, WispyDrift01} from "./assets/CloudMotionCollectionV01";
 import {
-  CloudFlow01,
-  DreamCloud01,
-  StormRise01,
-  PuffyPop01,
-  WispyDrift01,
-} from "./assets/CloudMotionCollectionV01";
+  CurvedArrowAlphaV01, StraightArrowAlphaV01, DoubleArrowAlphaV01, CircleTraceAlphaV01,
+  BoxTraceAlphaV01, CornerFocusAlphaV01, LeaderCalloutAlphaV01, NumberPinAlphaV01,
+  MagnifierAlphaV01, TargetPulseAlphaV01, UnderlineSweepAlphaV01, DashedConnectorAlphaV01,
+  StepSequenceAlphaV01, CheckPointerAlphaV01, CrosshairAlphaV01, RoundedHighlightAlphaV01,
+  ChevronArrowAlphaV01, MeasureBracketAlphaV01, FocusRingAlphaV01, AnnotationPinAlphaV01,
+} from "./assets/AnimatedArrowsCalloutsAlphaV01";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -51,12 +52,36 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CornerBracketCalloutV01" component={CornerBracketCalloutV01} durationInFrames={240} fps={30} width={3840} height={2160} />
       <Composition id="DoubleArrowCompareV01" component={DoubleArrowCompareV01} durationInFrames={240} fps={30} width={3840} height={2160} />
       <Composition id="CircleHighlightV01" component={CircleHighlightV01} durationInFrames={240} fps={30} width={3840} height={2160} />
-
       <Composition id="CloudFlow01" component={CloudFlow01} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="DreamCloud01" component={DreamCloud01} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="StormRise01" component={StormRise01} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="PuffyPop01" component={PuffyPop01} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="WispyDrift01" component={WispyDrift01} durationInFrames={300} fps={30} width={3840} height={2160} />
+      {[
+        ["CurvedArrowAlphaV01", CurvedArrowAlphaV01],
+        ["StraightArrowAlphaV01", StraightArrowAlphaV01],
+        ["DoubleArrowAlphaV01", DoubleArrowAlphaV01],
+        ["CircleTraceAlphaV01", CircleTraceAlphaV01],
+        ["BoxTraceAlphaV01", BoxTraceAlphaV01],
+        ["CornerFocusAlphaV01", CornerFocusAlphaV01],
+        ["LeaderCalloutAlphaV01", LeaderCalloutAlphaV01],
+        ["NumberPinAlphaV01", NumberPinAlphaV01],
+        ["MagnifierAlphaV01", MagnifierAlphaV01],
+        ["TargetPulseAlphaV01", TargetPulseAlphaV01],
+        ["UnderlineSweepAlphaV01", UnderlineSweepAlphaV01],
+        ["DashedConnectorAlphaV01", DashedConnectorAlphaV01],
+        ["StepSequenceAlphaV01", StepSequenceAlphaV01],
+        ["CheckPointerAlphaV01", CheckPointerAlphaV01],
+        ["CrosshairAlphaV01", CrosshairAlphaV01],
+        ["RoundedHighlightAlphaV01", RoundedHighlightAlphaV01],
+        ["ChevronArrowAlphaV01", ChevronArrowAlphaV01],
+        ["MeasureBracketAlphaV01", MeasureBracketAlphaV01],
+        ["FocusRingAlphaV01", FocusRingAlphaV01],
+        ["AnnotationPinAlphaV01", AnnotationPinAlphaV01],
+      ].map(([id, component]) => (
+        <Composition key={id as string} id={id as string} component={component as React.FC}
+          durationInFrames={300} fps={30} width={3840} height={2160} />
+      ))}
     </>
   );
 };
