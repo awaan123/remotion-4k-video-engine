@@ -16,7 +16,7 @@ type WebpackAssetContext = {
 
 // Remotion's Webpack bundler supplies require.context.
 // New .tsx files placed in ./green-screen are discovered automatically.
-// @ts-expect-error Webpack-specific require.context is injected by Remotion's bundler.
+// @ts-ignore Webpack-specific require.context is injected by Remotion's bundler.
 const greenScreenContext = require.context("./green-screen", false, /\.tsx$/) as WebpackAssetContext;
 
 const greenScreenAssets = greenScreenContext.keys().sort().map((filePath) => {
