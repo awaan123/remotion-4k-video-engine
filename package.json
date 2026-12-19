@@ -4,7 +4,10 @@
   "private": true,
   "description": "Cloud-rendered 4K Remotion video engine",
   "scripts": {
-    "render": "remotion render src/index.ts Main out/video.mp4"
+    "render": "remotion render src/index.ts Main out/video.mp4",
+    "patterns:validate": "node --experimental-strip-types --no-warnings scripts/validate-patterns.mjs",
+    "patterns:metadata": "node --experimental-strip-types --no-warnings scripts/generate-pattern-metadata.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@remotion/cli": "4.0.550",

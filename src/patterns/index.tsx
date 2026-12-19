@@ -1,0 +1,31 @@
+import React from "react";
+import {Composition, Folder} from "remotion";
+import {COLLECTIONS} from "./catalog";
+import type {Collection} from "./catalog";
+import {DURATION, FPS} from "./lib/core";
+import {makePattern} from "./lib/stage";
+import type {Engine} from "./lib/stage";
+import {memphisBauhausDecoEngine} from "./engines/memphisBauhausDeco";
+
+const ENGINES: Record<string, Engine> = {
+  "memphis-bauhaus-deco": memphisBauhausDecoEngine,
+};
+
+type Entry = {id: string; component: React.FC};
+const BUILT: {col: Collection; entries: Entry[]}[] = COLLECTIONS.map((col) => ({
+  col,
+  entries: col.variants.map((v) => ({id: v.id, component: makePattern(ENGINES[col.key], v)})),
+}));
+
+/** Registers every pattern composition (3840x2160, 30 fps, 10 s seamless loop) grouped by sub-niche. */
+export const PatternCompositions: React.FC = () => (
+  <>
+    {BUILT.map(({col, entries}) => (
+      <Folder key={col.key} name={col.folder}>
+        {entries.map((e) => (
+          <Composition key={e.id} id={e.id} component={e.component} durationInFrames={DURATION} fps={FPS} width={3840} height={2160} />
+        ))}
+      </Folder>
+    ))}
+  </>
+);
