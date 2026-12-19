@@ -42,9 +42,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Ensure FFmpeg tools are available
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Validate composition
         env:
           ASSET_ID: ${{ inputs.asset }}
