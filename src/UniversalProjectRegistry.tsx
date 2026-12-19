@@ -34,7 +34,7 @@ const projectModules = projectContext.keys().sort().map((filePath) => {
     throw new Error(`Universal project ${filePath} must export a named "config" object.`);
   }
 
-  if (!/^[A-Za-z0-9-]+$/.test(config.id)) {
+  if (typeof config.id !== "string" || !/^[A-Za-z0-9-]+$/.test(config.id)) {
     throw new Error(
       `Invalid Remotion composition ID "${config.id}" in ${filePath}. Use letters, numbers, and hyphens only.`,
     );
@@ -69,7 +69,7 @@ for (const project of projectModules) {
 }
 
 /**
- * Automatically registers every src/projects/**/composition.tsx project.
+ * Automatically registers nested project composition files.
  * Existing hand-registered assets and the green-screen registry remain independent.
  */
 export const UniversalProjectRegistry: React.FC = () => (
