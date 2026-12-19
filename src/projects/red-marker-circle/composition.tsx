@@ -31,14 +31,16 @@ const RedMarkerCircle: React.FC = () => {
   const draw = interpolate(frame, [15, 60], [0, 1], {...clamp});
   const tail = interpolate(frame, [45, 80], [0, 1], {...clamp});
   const erase = interpolate(frame, [250, 285], [1, 0], {...clamp});
+  const primaryProgress = draw * erase;
+  const tailProgress = tail * erase;
   const visible = interpolate(frame, [15, 20, 280, 285], [0, 1, 1, 0], {...clamp});
   const pathA = makeLoop(frame, 0, 450, 280);
   const pathB = makeLoop(frame, 2.4, 442, 273);
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{backgroundColor: "transparent"}}>
-      <g fill="none" stroke="#E63946" strokeLinecap="round" strokeLinejoin="round" opacity={visible * erase}>
-        <path d={pathA} pathLength={1} strokeWidth={12} strokeDasharray={1} strokeDashoffset={1 - draw} opacity={0.9}/>
-        <path d={pathB} pathLength={1} strokeWidth={7} strokeDasharray={1} strokeDashoffset={1 - tail} opacity={0.62}/>
+      <g fill="none" stroke="#E63946" strokeLinecap="round" strokeLinejoin="round" opacity={visible}>
+        <path d={pathA} pathLength={1} strokeWidth={12} strokeDasharray={1} strokeDashoffset={1 - primaryProgress} opacity={0.9}/>
+        <path d={pathB} pathLength={1} strokeWidth={7} strokeDasharray={1} strokeDashoffset={1 - tailProgress} opacity={0.62}/>
       </g>
     </svg>
   );
