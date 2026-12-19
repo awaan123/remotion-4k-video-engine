@@ -1,6 +1,12 @@
 import React from "react";
 import {Composition} from "remotion";
 import {Video} from "./Video";
+import {CellularVolcanicPatternV01} from "./assets/CellularVolcanicPatternV01";
+import {LayeredAmberTopographicWavesV01} from "./assets/LayeredAmberTopographicWavesV01";
+import {ObsidianAngularInterferenceV01} from "./assets/ObsidianAngularInterferenceV01";
+import {GraphiteRadialReliefPatternV01} from "./assets/GraphiteRadialReliefPatternV01";
+import {CopperOrganicBranchingPatternV01} from "./assets/CopperOrganicBranchingPatternV01";
+import {GarnetFlowingRibbonPatternV01} from "./assets/GarnetFlowingRibbonPatternV01";
 import {AnimatedSuccessCheckmarkV01} from "./assets/AnimatedSuccessCheckmarkV01";
 import {LuxuryPedestalRevealV01} from "./assets/LuxuryPedestalRevealV01";
 import {LuxurySaleEmblemV01} from "./assets/LuxurySaleEmblemV01";
@@ -28,6 +34,12 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="AnimatedSuccessCheckmarkV01" component={AnimatedSuccessCheckmarkV01} durationInFrames={150} fps={30} width={3840} height={2160} />
       <Composition id="LuxuryPedestalRevealV01" component={LuxuryPedestalRevealV01} durationInFrames={180} fps={30} width={3840} height={2160} />
       <Composition id="LuxurySaleEmblemV01" component={LuxurySaleEmblemV01} durationInFrames={180} fps={30} width={3840} height={2160} />
+      <Composition id="CellularVolcanicPatternV01" component={CellularVolcanicPatternV01} durationInFrames={450} fps={30} width={3840} height={2160} />
+      <Composition id="LayeredAmberTopographicWavesV01" component={LayeredAmberTopographicWavesV01} durationInFrames={450} fps={30} width={3840} height={2160} />
+      <Composition id="ObsidianAngularInterferenceV01" component={ObsidianAngularInterferenceV01} durationInFrames={450} fps={30} width={3840} height={2160} />
+      <Composition id="GraphiteRadialReliefPatternV01" component={GraphiteRadialReliefPatternV01} durationInFrames={450} fps={30} width={3840} height={2160} />
+      <Composition id="CopperOrganicBranchingPatternV01" component={CopperOrganicBranchingPatternV01} durationInFrames={450} fps={30} width={3840} height={2160} />
+      <Composition id="GarnetFlowingRibbonPatternV01" component={GarnetFlowingRibbonPatternV01} durationInFrames={450} fps={30} width={3840} height={2160} />
       <Composition id="Main" component={Video} durationInFrames={300} fps={30} width={3840} height={2160} />
       <Composition id="RightDirectionalArrowLoop" component={RightDirectionalArrowLoop} durationInFrames={150} fps={30} width={3840} height={2160} />
       <Composition id="ClockRapid01" component={ClockRapid01} durationInFrames={300} fps={30} width={3840} height={2160} />
