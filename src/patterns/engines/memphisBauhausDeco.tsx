@@ -158,6 +158,7 @@ export const bauhaus = (v: Variant, t: number): React.ReactNode => {
   const cs = opt(v, "cell", 120);
   const motion = String(opt(v, "motion", "flip"));
   const delayMode = String(opt(v, "delay", "diag"));
+  const rest = opt(v, "rest", 0) === 1; // still images: every tile settled, nothing mid-flip
   const cols = Math.ceil(W / cs);
   const rows = Math.ceil(H / cs);
   const ox = (W - cols * cs) / 2;
@@ -183,7 +184,9 @@ export const bauhaus = (v: Variant, t: number): React.ReactNode => {
       let sc = 1;
       let x = ox + i * cs + cs / 2;
       const y = oy + j * cs + cs / 2;
-      if (motion === "flip") {
+      if (rest) {
+        // settled pose
+      } else if (motion === "flip") {
         const p = 4 * t + delay * 2;
         const a = rot0 + 90 * stepEase(p);
         rot = a;

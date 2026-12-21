@@ -32,6 +32,16 @@ npx remotion render src/index.ts MemphisBauhausDeco01 out/MemphisBauhausDeco01.m
 
 GitHub Actions: **Render Pattern Batch** renders 10 loops per run (free-tier minutes are limited; nothing is rendered unless you start it) and finishes with one `adobe-upload-pack` artifact holding the MP4s plus the Adobe Stock CSV.
 
+## Still images
+
+Every variant also exists as a still: composition id `<ID>-Still` (3840x2160). Rendered with `--scale=2` it is a 7680x4320 px JPEG (about 33 MP, usually 1-4 MB), well inside Adobe Stock (4-100 MP, 45 MB) and Shutterstock (4 MP minimum, 50 MB) limits. Stills use a settled "rest" pose (option `rest`), and an optional `stillT` per variant picks the moment of the loop.
+
+```bash
+npx remotion still src/index.ts MemphisBauhausDeco01-Still out/MemphisBauhausDeco01-img.jpg --scale=2 --image-format=jpeg --jpeg-quality=95
+```
+
+GitHub Actions: **Render Pattern Stills** renders all 20 stills of one collection in a single run. Image CSVs: `metadata/adobe-stock-images-<collection>.csv` and `metadata/stills-adobe-stock.csv`.
+
 ## Adding a variant or a sub-niche
 
 1. Add a row to the collection in `catalog.ts` (or a new `define(...)` block) and register it in `COLLECTIONS`.

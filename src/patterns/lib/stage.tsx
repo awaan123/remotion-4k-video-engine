@@ -1,7 +1,7 @@
 import React from "react";
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from "remotion";
 import type {Variant} from "../catalog";
-import {H, W} from "./core";
+import {H, W, opt} from "./core";
 
 /** An engine is a pure function of (variant, t). t runs 0..1 over one loop; engine(v, 1) must equal engine(v, 0). */
 export type Engine = (v: Variant, t: number) => React.ReactNode;
@@ -30,4 +30,12 @@ export const makePattern = (engine: Engine, v: Variant): React.FC => {
   };
   Pattern.displayName = v.id;
   return Pattern;
+};
+
+/** Still-image version of a variant: a fixed moment of the loop (variant option "stillT", default 0). */
+export const makeStill = (engine: Engine, v: Variant): React.FC => {
+  const resting: Variant = {...v, o: {...v.o, rest: 1}};
+  const PatternStill: React.FC = () => <PatternStage bg={v.bg}>{engine(resting, opt(v, "stillT", 0))}</PatternStage>;
+  PatternStill.displayName = v.id + "-Still";
+  return PatternStill;
 };

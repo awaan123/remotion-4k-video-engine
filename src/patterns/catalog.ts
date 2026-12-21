@@ -233,3 +233,39 @@ export const keywordsOf = (col: Collection, v: Variant): string[] => {
   GENERIC_TAGS.forEach(add);
   return out.slice(0, 49);
 };
+
+/* ------------------------------ still image metadata ------------------------------ */
+
+const MOTION_WORDS = /(scroll|rotat|spinn|flow|puls|glint|shimmer|sweep|cycl|flip|slid|drift|float|tracing|moving|counter|loop|anim|endless|continuous|hypnotic|motion)/i;
+const IMAGE_GENERIC = [
+  "background", "backdrop", "wallpaper", "abstract", "pattern", "design", "graphic", "illustration", "digital art",
+  "decorative", "texture", "creative", "modern", "artwork", "poster background", "website background",
+  "presentation background", "desktop wallpaper", "high resolution", "4k", "template", "print", "ornament",
+  "geometric background", "wall art", "digital paper", "surface design", "banner background", "cover design",
+  "contemporary", "scrapbook paper", "gift wrap", "packaging design", "social media background", "branding background", "stationery", "fashion print",
+];
+
+export const imageFilenameOf = (v: Variant): string => v.id + "-img.jpg";
+
+export const imageTitleOf = (v: Variant): string => {
+  const styleWords = new Set(v.style.toLowerCase().split(" "));
+  const colors = v.colors.split(" ").filter((w) => !styleWords.has(w.toLowerCase())).join(" ");
+  return v.style + " Background" + (colors ? ", " + colors : "");
+};
+
+/** 49 unique keywords for a still: no motion / loop / animation words. */
+export const imageKeywordsOf = (col: Collection, v: Variant): string[] => {
+  const out: string[] = [];
+  const add = (s: string): void => {
+    const k = s.trim().toLowerCase();
+    if (k && !MOTION_WORDS.test(k) && !out.includes(k)) out.push(k);
+  };
+  v.tags.forEach(add);
+  v.colors.split(" ").forEach(add);
+  v.style.split(" ").filter((w) => !["and", "the", "of"].includes(w.toLowerCase())).forEach(add);
+  add(v.style);
+  add(v.tone === "dark" ? "dark background" : "light background");
+  col.baseTags.forEach(add);
+  IMAGE_GENERIC.forEach(add);
+  return out.slice(0, 49);
+};

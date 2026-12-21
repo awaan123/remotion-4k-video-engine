@@ -1,6 +1,6 @@
 // Validates the pattern catalog: ids, counts, palettes and Adobe Stock metadata rules.
 // Run: npm run patterns:validate   (Node 22+, uses built-in TypeScript type stripping)
-import {COLLECTIONS, titleOf, keywordsOf, filenameOf} from "../src/patterns/catalog.ts";
+import {COLLECTIONS, titleOf, keywordsOf, filenameOf, imageTitleOf, imageKeywordsOf, imageFilenameOf} from "../src/patterns/catalog.ts";
 
 const PER_COLLECTION = 20;
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -34,6 +34,14 @@ for (const col of COLLECTIONS) {
     const blob = (title + " " + kws.join(" ")).toLowerCase();
     for (const b of BANNED) if (new RegExp("\\b" + b + "\\b").test(blob)) err(`${v.id}: banned term "${b}"`);
     if (filenameOf(v) !== v.id + ".mp4") err(`${v.id}: unexpected filename`);
+    // still image metadata
+    const it = imageTitleOf(v);
+    if (it.length > 70) err(`${v.id}: image title is ${it.length} chars (max 70): "${it}"`);
+    const ik = imageKeywordsOf(col, v);
+    if (ik.length !== 49) err(`${v.id}: image keywords need exactly 49, built ${ik.length}`);
+    const iblob = (it + " " + ik.join(" ")).toLowerCase();
+    for (const b of [...BANNED, "loop", "animation", "animated"]) if (new RegExp("\\b" + b + "\\b").test(iblob)) err(`${v.id}: banned term "${b}" in image metadata`);
+    if (imageFilenameOf(v).length > 30) err(`${v.id}: image filename longer than 30 characters`);
   }
 }
 
