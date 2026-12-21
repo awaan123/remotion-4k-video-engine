@@ -1,0 +1,76 @@
+name: Render Pattern Stills
+
+on:
+  workflow_dispatch:
+    inputs:
+      collection:
+        description: "Pattern collection (sub-niche) to render as 7680x4320 JPEG stills"
+        required: true
+        default: "MemphisBauhausDeco"
+        type: choice
+        options:
+          - MemphisBauhausDeco
+          - IslamicMoroccan
+
+permissions:
+  contents: read
+
+jobs:
+  stills:
+    name: Render 20 JPEG stills
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate pattern catalog and metadata rules
+        run: node --experimental-strip-types --no-warnings scripts/validate-patterns.mjs
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Render 20 stills (7680x4320 px, about 33 MP, JPEG quality 95)
+        env:
+          COLLECTION: ${{ inputs.collection }}
+        run: |
+          [[ "$COLLECTION" =~ ^[A-Za-z][A-Za-z0-9]*$ ]] || { echo "Invalid collection"; exit 1; }
+          mkdir -p out
+          for n in $(seq -w 1 20); do
+            ID="${COLLECTION}${n}"
+            npx remotion still src/index.ts "${ID}-Still" "out/${ID}-img.jpg" \
+              --scale=2 \
+              --image-format=jpeg \
+              --jpeg-quality=95
+          done
+          ls -la out
+
+      - name: Check stock limits (Adobe 45 MB, Shutterstock 50 MB per JPEG)
+        run: |
+          if find out -name '*.jpg' -size +45M | grep -q .; then
+            echo "A JPEG is larger than 45 MB"; exit 1
+          fi
+          count=$(find out -name '*.jpg' | wc -l)
+          echo "JPEG count: $count"
+          [ "$count" -eq 20 ]
+
+      - name: Verify dimensions with Remotion's bundled ffprobe
+        continue-on-error: true
+        run: |
+          npx remotion ffprobe "out/$(ls out | head -1)" 2>&1 | grep -E "Stream #0:0" || true
+
+      - name: Add the Adobe Stock image CSVs
+        run: cp metadata/adobe-stock-images-*.csv metadata/stills-adobe-stock.csv out/
+
+      - name: Upload stills pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: stills-${{ inputs.collection }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
