@@ -4,12 +4,15 @@ import fs from "node:fs";
 import {COLLECTIONS, titleOf, keywordsOf, filenameOf} from "../src/patterns/catalog.ts";
 
 const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
-const rows = [["Filename", "Title", "Keywords", "Category", "Releases"].join(",")];
-for (const col of COLLECTIONS) {
-  for (const v of col.variants) {
-    rows.push([q(filenameOf(v)), q(titleOf(v)), q(keywordsOf(col, v).join(",")), col.category, ""].join(","));
-  }
-}
+const HEADER = ["Filename", "Title", "Keywords", "Category", "Releases"].join(",");
+const rowOf = (col, v) => [q(filenameOf(v)), q(titleOf(v)), q(keywordsOf(col, v).join(",")), col.category, ""].join(",");
 fs.mkdirSync("metadata", {recursive: true});
-fs.writeFileSync("metadata/pattern-assets-adobe-stock.csv", rows.join("\n") + "\n");
-console.log(`Wrote metadata/pattern-assets-adobe-stock.csv (${rows.length - 1} rows)`);
+const all = [HEADER];
+for (const col of COLLECTIONS) {
+  const rows = [HEADER, ...col.variants.map((v) => rowOf(col, v))];
+  fs.writeFileSync(`metadata/adobe-stock-${col.key}.csv`, rows.join("\n") + "\n");
+  all.push(...rows.slice(1));
+  console.log(`Wrote metadata/adobe-stock-${col.key}.csv (${rows.length - 1} rows)`);
+}
+fs.writeFileSync("metadata/pattern-assets-adobe-stock.csv", all.join("\n") + "\n");
+console.log(`Wrote metadata/pattern-assets-adobe-stock.csv (${all.length - 1} rows, all collections)`);

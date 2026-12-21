@@ -101,7 +101,7 @@ export const MEMPHIS_BAUHAUS_DECO: Collection = define(
     ["memphis", "Memphis Geometric Pattern", "Drifting", "Teal Yellow Coral White", "#0E7C86", ["#FFD166", "#EF476F", "#FFFFFF", "#06D6A0", "#073B4C"],
       {shapes: "circle,squiggle,zig,dots,half,dia", count: 48, motion: "drift"}, ["memphis", "teal", "coral", "yellow", "squiggle", "dots", "half circles", "diamonds", "playful", "bold"]],
     // ---- Bauhaus (6)
-    ["bauhaus", "Bauhaus Primary Geometric Grid", "Flipping", "Red Blue Yellow Black", "#F1E9D8", ["#D62828", "#1D4E9F", "#F2B705", "#151515", "#F1E9D8"],
+    ["bauhaus", "Bauhaus Geometric Grid", "Flipping", "Red Blue Yellow Black", "#F1E9D8", ["#D62828", "#1D4E9F", "#F2B705", "#151515", "#F1E9D8"],
       {cell: 120, motion: "flip", delay: "diag"}, ["bauhaus", "primary colors", "modernist", "quarter circles", "triangles", "grid", "tiles"]],
     ["bauhaus", "Bauhaus Circles and Triangles", "Pulsing", "Teal Orange Cream", "#F5EBDD", ["#0F6E7B", "#E86A33", "#1B1B1B", "#F3B33D", "#F5EBDD"],
       {cell: 108, motion: "wave"}, ["bauhaus", "circles", "triangles", "tiles", "mosaic", "teal", "orange", "mid century", "modernist", "grid"]],
@@ -133,8 +133,70 @@ export const MEMPHIS_BAUHAUS_DECO: Collection = define(
   ],
 );
 
+/* ===================================================================================
+ * 2. Islamic and Moroccan geometric tiling (pure geometry, no calligraphy, no text)
+ * =================================================================================== */
+export const ISLAMIC_MOROCCAN: Collection = define(
+  {
+    key: "islamic-moroccan",
+    prefix: "IslamicMoroccan",
+    folder: "Patterns-Islamic-Moroccan-Tiling",
+    name: "Islamic and Moroccan Geometric Tiling",
+    baseTags: ["geometric", "pattern", "islamic pattern", "islamic geometric", "tiling", "tessellation", "ornamental", "oriental", "mosaic", "tile", "star", "decorative"],
+  },
+  [
+    // ---- circle lattices (3)
+    ["circle-lattice", "Islamic Flower Lattice", "Flowing", "Gold Turquoise Navy", "#07203A", ["#D8B65A", "#33C7C0", "#F3E3A8", "#0B3558", "#1B6F8A"],
+      {lat: "hex", r: 150, motion: "flow"}, ["flower of life", "overlapping circles", "sacred geometry", "lattice", "gold", "turquoise", "navy blue", "interlaced", "flowing light"]],
+    ["circle-lattice", "Quatrefoil Circle Weave Pattern", "Glowing", "Emerald Gold", "#06251E", ["#E2C06A", "#1DB58A", "#F6E7B5", "#0A3D31", "#0F7F62"],
+      {lat: "sq", r: 170, motion: "wave"}, ["quatrefoil", "circle weave", "interlace", "emerald green", "gold", "glow", "lattice", "jewel tones", "ornamental"]],
+    ["circle-lattice", "Ruby Gold Interlaced Circles", "Flowing", "Ruby Gold Ivory", "#2B0A12", ["#E6C36A", "#C23B52", "#F6E8C8", "#3A0F1B", "#8E2A41"],
+      {lat: "hex", r: 130, motion: "flow"}, ["interlaced circles", "ruby red", "gold", "ivory", "lattice", "elegant", "luxury", "royal", "overlapping circles"]],
+    // ---- eight point star grids (4)
+    ["khatam", "Eight Point Star Tile Pattern", "Spinning", "Gold Navy", "#0A1B3D", ["#D6B25E", "#12306B", "#F2DFA3", "#0A1B3D", "#2A5CAA"],
+      {s: 240, motion: "spin", fill: 0}, ["eight point star", "octagram", "khatam", "star tiles", "gold", "navy blue", "rotating", "royal", "traditional"]],
+    ["khatam", "Moroccan Zellige Mosaic", "Color Cycling", "Cobalt Saffron Emerald", "#F4EBDD", ["#1E4FA3", "#0E8A5F", "#E8A317", "#C4512F", "#FFFFFF"],
+      {s: 200, motion: "mosaic", fill: 1}, ["zellige", "moroccan tile", "mosaic", "eight point star", "cobalt blue", "emerald", "saffron", "terracotta", "ceramic"]],
+    ["khatam", "Neon Turquoise Star Tessellation", "Tracing", "Turquoise Magenta Violet", "#06101C", ["#2DE2E6", "#FF3EA5", "#9B5CFF", "#06101C", "#F5F7FF"],
+      {s: 230, motion: "trace", fill: 0}, ["neon", "eight point star", "tessellation", "glowing lines", "futuristic", "cyber", "turquoise", "magenta", "line art"]],
+    ["khatam", "Terracotta Eight Point Star Tiles", "Pulsing", "Terracotta Teal Sand", "#EAD9BE", ["#B5482B", "#1F7A7A", "#E3B04B", "#4A2C1A", "#F6ECD8"],
+      {s: 210, motion: "pulse", fill: 1}, ["terracotta", "eight point star", "tiles", "sand", "teal", "earthy", "handmade", "moroccan", "ceramic"]],
+    // ---- moroccan ogee trellis (3)
+    ["ogee", "Moroccan Trellis Ogee Pattern", "Scrolling", "Cobalt Blue White", "#F3F1EA", ["#1F4FB4", "#FFFFFF", "#7FA3E8", "#163A86", "#F3F1EA"],
+      {w: 220, h: 320, motion: "scroll", fill: 0}, ["moroccan trellis", "ogee", "lattice", "cobalt blue", "white", "scrolling", "interior design", "textile", "wallpaper"]],
+    ["ogee", "Gold Moroccan Lattice Pattern", "Glowing", "Gold Charcoal", "#17181C", ["#CDA349", "#2A2C33", "#F0D58A", "#17181C", "#8D6E2B"],
+      {w: 200, h: 300, motion: "glow", fill: 0}, ["moroccan lattice", "ogee", "trellis", "gold", "charcoal", "luxury", "glowing", "elegant", "premium"]],
+    ["ogee", "Moroccan Tile Trellis", "Color Cycling", "Emerald Teal Coral", "#0B3B3A", ["#14B8A6", "#F4A261", "#E76F51", "#0B3B3A", "#F6E7CB"],
+      {w: 230, h: 330, motion: "cycle", fill: 1}, ["moroccan tile", "trellis", "ogee", "emerald", "teal", "coral", "color cycling", "mosaic", "vibrant"]],
+    // ---- hexagram lattices (2)
+    ["hexagram", "Six Point Star Lattice Pattern", "Rotating", "Gold Midnight Blue", "#0B1030", ["#D9B44A", "#1B2A6B", "#F4E3A6", "#0B1030", "#5C6FD1"],
+      {R: 104, motion: "rotate", fill: 0}, ["hexagram", "six point star", "star lattice", "gold", "midnight blue", "rotating", "hexagon", "geometric", "ornament"]],
+    ["hexagram", "Turquoise Hexagram Mosaic", "Color Cycling", "Turquoise Coral Cream", "#F7EFE0", ["#1AA6A6", "#F26A5B", "#F3C969", "#1E3A5F", "#F7EFE0"],
+      {R: 92, motion: "cycle", fill: 1}, ["hexagram", "six point star", "mosaic", "turquoise", "coral", "cream", "tiles", "color cycling", "hexagon"]],
+    // ---- rosettes (4)
+    ["rosette", "Islamic Star Rosette Pattern", "Counter Rotating", "Gold Teal Navy", "#071A33", ["#D8B65A", "#2FB8B0", "#F3E3A8", "#071A33", "#145C86"],
+      {sets: "16:7,12:5,8:3", grid: 1}, ["rosette", "star polygon", "medallion", "mandala", "gold", "teal", "navy blue", "counter rotating", "symmetry"]],
+    ["rosette", "Geometric Rosette Tile Grid", "Counter Rotating", "Emerald Gold Ivory", "#052B22", ["#DDBB62", "#1FAE86", "#F5E8BE", "#052B22", "#0D6B52"],
+      {sets: "12:5,8:3,6:2", grid: 3}, ["rosette", "tile grid", "star polygons", "emerald green", "gold", "ivory", "symmetry", "ornamental", "rotating"]],
+    ["rosette", "Sixteen Point Star Medallion", "Glowing", "Ruby Gold Cream", "#240812", ["#E7C36B", "#C2334D", "#F7E9CC", "#240812", "#8F1D36"],
+      {sets: "16:5,16:7,8:3", grid: 1}, ["sixteen point star", "medallion", "rosette", "ruby red", "gold", "cream", "glow", "ornate", "royal"]],
+    ["rosette", "Blue and White Star Rosette Tiles", "Counter Rotating", "Blue White", "#F5F7FA", ["#1D4ED8", "#0B2A6F", "#93B5F5", "#FFFFFF", "#3B82F6"],
+      {sets: "12:5,10:3,8:3", grid: 3}, ["blue and white", "rosette", "porcelain", "delft blue", "tiles", "star polygons", "clean", "counter rotating", "geometric"]],
+    // ---- octagon lattices (4)
+    ["mashrabiya", "Octagon Lattice Screen Pattern", "Light Sweeping", "Gold Brown Cream", "#1B1008", ["#D6A94B", "#5A3A1B", "#F3E0B5", "#1B1008", "#8B5E2C"],
+      {a: 120, motion: "sweep", fill: 0}, ["mashrabiya", "lattice screen", "octagon", "wood lattice", "gold", "brown", "cream", "light sweep", "architecture"]],
+    ["mashrabiya", "Islamic Octagon Star Tile Pattern", "Spinning", "Teal Gold Navy", "#082B3A", ["#E1BC63", "#0F6B7A", "#F2E1A9", "#082B3A", "#2B9CAD"],
+      {a: 104, motion: "spin", fill: 0}, ["octagon", "star tile", "islamic tile", "teal", "gold", "navy", "spinning", "ornamental"]],
+    ["mashrabiya", "Moroccan Octagon Tile Mosaic", "Color Cycling", "Blue Orange Cream", "#F4ECDD", ["#1C5FB8", "#E4872A", "#F4ECDD", "#2A2A2A", "#2FA37B"],
+      {a: 112, motion: "cycle", fill: 1}, ["moroccan tile", "octagon", "mosaic", "blue", "orange", "cream", "color cycling", "ceramic", "square and octagon"]],
+    ["mashrabiya", "Neon Octagon Grid Pattern", "Pulsing", "Magenta Cyan Violet", "#08060F", ["#FF3DA8", "#34E3F2", "#8B5CFF", "#08060F", "#F5F5FF"],
+      {a: 96, motion: "pulse", fill: 0}, ["neon", "octagon grid", "magenta", "cyan", "violet", "pulsing", "futuristic", "tech", "glowing"]],
+  ],
+);
+
 export const COLLECTIONS: Collection[] = [
   MEMPHIS_BAUHAUS_DECO,
+  ISLAMIC_MOROCCAN,
 ];
 
 /* ---------------------------------- metadata ---------------------------------- */
@@ -148,14 +210,9 @@ const GENERIC_TAGS = [
 ];
 
 export const titleOf = (v: Variant): string => {
-  const seen = new Set<string>();
-  const words = (v.colors + " " + v.style + " " + v.motion).split(" ").filter((w) => {
-    const k = w.toLowerCase();
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  });
-  return words.join(" ") + " Loop 4K";
+  const styleWords = new Set(v.style.toLowerCase().split(" "));
+  const colors = v.colors.split(" ").filter((w) => !styleWords.has(w.toLowerCase())).join(" ");
+  return v.style + " Background, " + (colors ? colors + ", " : "") + "4K Loop";
 };
 export const filenameOf = (v: Variant): string => v.id + ".mp4";
 

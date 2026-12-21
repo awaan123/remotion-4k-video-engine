@@ -6,9 +6,11 @@ import {DURATION, FPS} from "./lib/core";
 import {makePattern} from "./lib/stage";
 import type {Engine} from "./lib/stage";
 import {memphisBauhausDecoEngine} from "./engines/memphisBauhausDeco";
+import {islamicMoroccanEngine} from "./engines/islamicMoroccan";
 
 const ENGINES: Record<string, Engine> = {
   "memphis-bauhaus-deco": memphisBauhausDecoEngine,
+  "islamic-moroccan": islamicMoroccanEngine,
 };
 
 type Entry = {id: string; component: React.FC};

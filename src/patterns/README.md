@@ -8,8 +8,10 @@ Everything is drawn from `useCurrentFrame()`; there is no CSS animation, no `Mat
 | Sub-niche | Composition ids | Engine |
 | --- | --- | --- |
 | Memphis, Bauhaus and Art Deco motion patterns | `MemphisBauhausDeco01` ... `20` | `engines/memphisBauhausDeco.tsx` |
+| Islamic and Moroccan geometric tiling | `IslamicMoroccan01` ... `20` | `engines/islamicMoroccan.tsx` |
 
-Variants 01-06 Memphis, 07-12 Bauhaus, 13-20 Art Deco (fan, sunburst, chevron, lattice).
+Memphis/Bauhaus/Deco: 01-06 Memphis, 07-12 Bauhaus, 13-20 Art Deco (fan, sunburst, chevron, lattice).
+Islamic/Moroccan: 01-03 circle lattices, 04-07 eight-point star tiles, 08-10 Moroccan trellis, 11-12 hexagram lattices, 13-16 star rosettes, 17-20 octagon tile lattices. Pure geometry: no calligraphy, no text.
 
 ## Layout
 
@@ -23,9 +25,9 @@ Variants 01-06 Memphis, 07-12 Bauhaus, 13-20 Art Deco (fan, sunburst, chevron, l
 ```bash
 npm run typecheck            # tsc --noEmit
 npm run patterns:validate    # ids, 20 per collection, palettes, title <= 70 chars, exactly 49 keywords, banned terms
-npm run patterns:metadata    # writes metadata/pattern-assets-adobe-stock.csv
+npm run patterns:metadata    # writes metadata/adobe-stock-<collection>.csv and the combined pattern-assets-adobe-stock.csv
 npx remotion studio          # preview; compositions are under the Patterns-* folder
-npx remotion render src/index.ts MemphisBauhausDeco01 out/MemphisBauhausDeco01.mp4 --codec=h264 --crf=18
+npx remotion render src/index.ts MemphisBauhausDeco01 out/MemphisBauhausDeco01.mp4 --codec=h264 --video-bitrate=80M
 ```
 
 GitHub Actions: **Render Pattern Batch** renders 10 loops per run (free-tier minutes are limited; nothing is rendered unless you start it) and finishes with one `adobe-upload-pack` artifact holding the MP4s plus the Adobe Stock CSV.
