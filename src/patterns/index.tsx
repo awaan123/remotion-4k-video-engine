@@ -7,10 +7,13 @@ import {makePattern, makeStill} from "./lib/stage";
 import type {Engine} from "./lib/stage";
 import {memphisBauhausDecoEngine} from "./engines/memphisBauhausDeco";
 import {islamicMoroccanEngine} from "./engines/islamicMoroccan";
+import {ramadanLanternsEngine} from "./engines/ramadanLanterns";
+import {GlowCompositions} from "./packs/glow";
 
 const ENGINES: Record<string, Engine> = {
   "memphis-bauhaus-deco": memphisBauhausDecoEngine,
   "islamic-moroccan": islamicMoroccanEngine,
+  "ramadan-lanterns": ramadanLanternsEngine,
 };
 
 type Entry = {id: string; component: React.FC; still: React.FC};
@@ -36,5 +39,6 @@ export const PatternCompositions: React.FC = () => (
         ))}
       </Folder>
     ))}
+    <GlowCompositions />
   </>
 );

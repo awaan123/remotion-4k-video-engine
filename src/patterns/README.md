@@ -9,6 +9,7 @@ Everything is drawn from `useCurrentFrame()`; there is no CSS animation, no `Mat
 | --- | --- | --- |
 | Memphis, Bauhaus and Art Deco motion patterns | `MemphisBauhausDeco01` ... `20` | `engines/memphisBauhausDeco.tsx` |
 | Islamic and Moroccan geometric tiling | `IslamicMoroccan01` ... `20` | `engines/islamicMoroccan.tsx` |
+| Ramadan and Eid lanterns (work in progress) | `RamadanLanterns01` ... `20` | `engines/ramadanLanterns.tsx` |
 
 Memphis/Bauhaus/Deco: 01-06 Memphis, 07-12 Bauhaus, 13-20 Art Deco (fan, sunburst, chevron, lattice).
 Islamic/Moroccan: 01-03 circle lattices, 04-07 eight-point star tiles, 08-10 Moroccan trellis, 11-12 hexagram lattices, 13-16 star rosettes, 17-20 octagon tile lattices. Pure geometry: no calligraphy, no text.

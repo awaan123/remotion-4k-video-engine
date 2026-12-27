@@ -7,7 +7,10 @@
     "render": "remotion render src/index.ts Main out/video.mp4",
     "patterns:validate": "node --experimental-strip-types --no-warnings scripts/validate-patterns.mjs",
     "patterns:metadata": "node --experimental-strip-types --no-warnings scripts/generate-pattern-metadata.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "glow:validate": "node --experimental-strip-types --no-warnings scripts/validate-glow-pack.mjs",
+    "glow:metadata": "node --experimental-strip-types --no-warnings scripts/generate-glow-metadata.mjs",
+    "glow:vectors": "node scripts/export-glow-vectors.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.550",

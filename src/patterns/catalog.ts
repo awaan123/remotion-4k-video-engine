@@ -194,9 +194,71 @@ export const ISLAMIC_MOROCCAN: Collection = define(
   ],
 );
 
+/* ===================================================================================
+ * 3. Ramadan and Eid lanterns (fanous): pure geometry, no calligraphy, no text, no people
+ * =================================================================================== */
+export const RAMADAN_LANTERNS: Collection = define(
+  {
+    key: "ramadan-lanterns",
+    prefix: "RamadanLanterns",
+    folder: "Patterns-Ramadan-Lanterns",
+    name: "Ramadan and Eid Lanterns",
+    baseTags: ["ramadan", "ramadan kareem", "eid", "eid mubarak", "lantern", "fanous", "islamic", "muslim", "festive", "holiday", "celebration", "night", "glowing", "warm light", "religious holiday", "middle east"],
+  },
+  [
+    // ---- hero lantern (4)
+    ["hero", "Golden Ramadan Lantern", "Swaying", "Gold Navy", "#070B22", ["#C99A3B", "#FFB347", "#FFD98A", "#141B4D", "#FFF2C7"],
+      {x: 0.5, lh: 640, cap: "cone", arch: "pointed"}, ["ramadan lantern", "fanous", "golden lantern", "hanging lantern", "glowing lantern", "bokeh", "night sky", "stars", "navy blue"]],
+    ["hero", "Emerald Ramadan Lantern", "Swaying", "Emerald Gold", "#04170F", ["#B87A2B", "#FFC24D", "#FFE49A", "#0B3B2C", "#E8FFD9"],
+      {x: 0.5, lh: 620, cap: "dome", arch: "round"}, ["ramadan lantern", "fanous", "brass lantern", "hanging lantern", "dome lantern", "green background", "bokeh", "night", "stars"]],
+    ["hero", "Purple Ramadan Lantern", "Swaying", "Purple Rose Gold", "#190B2E", ["#D8A38E", "#FF9E7A", "#FFD2B8", "#3A1566", "#FFE6F2"],
+      {x: 0.5, lh: 650, cap: "dome", arch: "pointed"}, ["eid lantern", "rose gold lantern", "purple background", "hanging lantern", "glowing lantern", "bokeh", "night", "stars", "elegant"]],
+    ["hero", "Moroccan Teal Lantern", "Swaying", "Teal Copper", "#06232A", ["#B8683A", "#FFC066", "#3DD6D0", "#0D4A55", "#D8FFFB"],
+      {x: 0.32, lh: 640, cap: "cone", arch: "pointed", panels: 3}, ["moroccan lantern", "copper lantern", "turquoise glass", "hanging lantern", "copy space", "left aligned", "bokeh", "night", "stars"]],
+    // ---- hanging garlands (4)
+    ["garland", "Ramadan Lanterns Garland", "Swaying", "Gold Navy", "#0A1030", ["#D0A040", "#FFB84A", "#FFE08C", "#18246B", "#FFF1C2"],
+      {count: 5, sag: 130}, ["hanging lanterns", "lantern garland", "string of lanterns", "ramadan decoration", "fanous", "five lanterns", "gold", "navy blue", "festive"]],
+    ["garland", "Colorful Lanterns Garland", "Swaying", "Ruby Amber Emerald", "#06222C", ["#C58A2E", "#FFB347", "#F6A21E", "#0C4553", "#FFF3D1"],
+      {count: 5, sag: 120, glasses: "#E5384B,#F6A21E,#1FB77F,#2B7BE0,#B54CE0", arch: "round"}, ["colorful lanterns", "moroccan lanterns", "stained glass", "hanging lanterns", "lantern garland", "multicolor", "ruby", "amber", "emerald"]],
+    ["garland", "Eid Lanterns Garland", "Swaying", "Rose Gold Purple", "#1C0B2D", ["#E3A790", "#FF8FA3", "#FFD1C2", "#431B73", "#FFE9F0"],
+      {count: 4, sag: 150, cap: "dome"}, ["eid decoration", "hanging lanterns", "lantern garland", "rose gold", "purple", "four lanterns", "festive", "glowing", "celebration"]],
+    ["garland", "Emerald Hanging Lanterns", "Swaying", "Emerald Gold", "#04170F", ["#C9A24B", "#FFD166", "#FFEFB0", "#0F5A3F", "#E8FFD9"],
+      {count: 6, sag: 110, arch: "round"}, ["hanging lanterns", "lantern garland", "green", "gold", "six lanterns", "ramadan decoration", "fanous", "festive", "round arch"]],
+    // ---- light projection patterns (3)
+    ["projection", "Lantern Light Pattern Projection", "Rotating", "Gold Black", "#0B070D", ["#C99A3B", "#FFB14A", "#FFD98A", "#1A1020", "#FFE9B8"],
+      {shapes: "arch,star8,dot"}, ["light pattern", "projected light", "lantern shadows", "stars", "radial pattern", "gold", "black", "glowing", "geometric"]],
+    ["projection", "Moroccan Lantern Shadow Pattern", "Rotating", "Teal Turquoise", "#031A1F", ["#B8683A", "#38D9C8", "#BFFCF4", "#0A3A44", "#D8FFFB"],
+      {shapes: "arch,dia,dot", cap: "dome"}, ["moroccan lantern", "shadow pattern", "turquoise light", "diamonds", "dots", "radial pattern", "teal", "glowing", "geometric"]],
+    ["projection", "Warm Lantern Light Wall Pattern", "Rotating", "Amber Brown", "#1A0A04", ["#C27A2C", "#FF8A2B", "#FFD08A", "#2C1308", "#FFE2B0"],
+      {shapes: "arch,star8,star6", arch: "round"}, ["lantern light", "wall pattern", "amber glow", "stars", "warm light", "cozy", "radial pattern", "brown", "geometric"]],
+    // ---- crescent moon scenes (3)
+    ["crescent", "Crescent Moon and Lantern Night", "Swaying", "Gold Navy", "#060A24", ["#D6A63F", "#FFB347", "#FFE49A", "#16206B", "#FFF6D6"],
+      {R: 250, skyline: 1}, ["crescent moon", "hanging lantern", "mosque silhouette", "minaret", "dome", "night sky", "stars", "gold", "navy blue"]],
+    ["crescent", "Ramadan Crescent Moon Lantern", "Swaying", "Purple Rose Gold", "#140824", ["#E3A790", "#FFA27F", "#FFD9C2", "#46207E", "#FFEAF4"],
+      {R: 240, skyline: 1, cap: "dome"}, ["crescent moon", "hanging lantern", "purple sky", "rose gold", "mosque silhouette", "night sky", "stars", "minaret", "dome"]],
+    ["crescent", "Eid Crescent Moon Lantern Night", "Swaying", "Teal Copper", "#041B22", ["#B8683A", "#FFC066", "#FFE6A8", "#0F5563", "#D8FFFB"],
+      {R: 250, skyline: 1, flip: 1, arch: "round"}, ["crescent moon", "hanging lantern", "teal sky", "copper", "mosque silhouette", "night sky", "stars", "minaret", "dome"]],
+    // ---- lantern string lights (3)
+    ["strings", "Lantern String Lights", "Glowing", "Warm Gold Black", "#0A0A12", ["#C99A3B", "#FFB347", "#FFE09A", "#14142A", "#FFF2C7"],
+      {strands: 3, per: 9}, ["string lights", "mini lanterns", "fairy lights", "hanging lanterns", "garland", "bokeh", "warm gold", "dark", "festive"]],
+    ["strings", "Fairy Lantern String Lights", "Glowing", "Pink Purple", "#1B0A2E", ["#E3A790", "#FF7DB2", "#FFC9E3", "#3A1566", "#FFE6F2"],
+      {strands: 3, per: 8, cap: "dome"}, ["fairy lights", "string lights", "mini lanterns", "pink glow", "purple", "hanging lanterns", "bokeh", "eid lights", "festive"]],
+    ["strings", "Mini Lantern Garland", "Glowing", "Teal Amber", "#052229", ["#B8683A", "#FFB347", "#2FD0C6", "#0B4753", "#D8FFFB"],
+      {strands: 2, per: 7, arch: "round"}, ["mini lanterns", "lantern garland", "string lights", "teal", "amber glow", "two strands", "bokeh", "hanging lanterns", "festive"]],
+    // ---- standing lantern groups (3)
+    ["cluster", "Ramadan Standing Lanterns", "Glowing", "Gold Navy", "#070B22", ["#C99A3B", "#FFB347", "#FFD98A", "#141B4D", "#FFF2C7"],
+      {count: 4}, ["floor lanterns", "standing lanterns", "lantern group", "ramadan decoration", "fanous", "reflections", "sparkles", "gold", "navy blue"]],
+    ["cluster", "Moroccan Floor Lanterns", "Glowing", "Emerald Gold", "#04170F", ["#C9A24B", "#FFC85A", "#FFE9A8", "#0B3B2C", "#E8FFD9"],
+      {count: 5, arch: "round"}, ["floor lanterns", "standing lanterns", "moroccan lanterns", "five lanterns", "emerald green", "gold", "reflections", "sparkles", "glowing"]],
+    ["cluster", "Eid Lantern Trio", "Glowing", "Copper Plum", "#1A0A22", ["#C27A44", "#FF9F5A", "#FFD2A1", "#3A1050", "#FFE9D6"],
+      {count: 3, cap: "dome"}, ["three lanterns", "lantern trio", "standing lanterns", "copper", "plum", "purple", "eid decoration", "sparkles", "glowing"]],
+  ],
+);
+
 export const COLLECTIONS: Collection[] = [
   MEMPHIS_BAUHAUS_DECO,
   ISLAMIC_MOROCCAN,
+  RAMADAN_LANTERNS,
 ];
 
 /* ---------------------------------- metadata ---------------------------------- */
@@ -236,7 +298,7 @@ export const keywordsOf = (col: Collection, v: Variant): string[] => {
 
 /* ------------------------------ still image metadata ------------------------------ */
 
-const MOTION_WORDS = /(scroll|rotat|spinn|flow|puls|glint|shimmer|sweep|cycl|flip|slid|drift|float|tracing|moving|counter|loop|anim|endless|continuous|hypnotic|motion)/i;
+const MOTION_WORDS = /(scroll|rotat|spinn|flow|puls|glint|shimmer|sweep|cycl|flip|slid|drift|float|tracing|moving|counter|loop|anim|endless|continuous|hypnotic|motion|sway|flicker|twinkl)/i;
 const IMAGE_GENERIC = [
   "background", "backdrop", "wallpaper", "abstract", "pattern", "design", "graphic", "illustration", "digital art",
   "decorative", "texture", "creative", "modern", "artwork", "poster background", "website background",
