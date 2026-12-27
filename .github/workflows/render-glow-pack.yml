@@ -1,0 +1,150 @@
+name: Render Lantern Glow Pack
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate pack data and metadata
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate the pack
+        run: node --experimental-strip-types --no-warnings scripts/validate-glow-pack.mjs
+
+  videos:
+    name: Render ${{ matrix.asset }}
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        asset: [GlowVid01, GlowVid02, GlowVid03, GlowVid04]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Render 4K H.264 loop (10 s, 30 fps, 80 Mbps target)
+        env:
+          ASSET_ID: ${{ matrix.asset }}
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts "$ASSET_ID" "out/$ASSET_ID.mp4" \
+            --codec=h264 \
+            --video-bitrate=80M \
+            --image-format=png \
+            --pixel-format=yuv420p \
+            --concurrency=2
+      - name: Verify the MP4 (Remotion's bundled ffprobe)
+        continue-on-error: true
+        env:
+          ASSET_ID: ${{ matrix.asset }}
+        run: |
+          ls -la "out/$ASSET_ID.mp4"
+          npx remotion ffprobe "out/$ASSET_ID.mp4" 2>&1 | grep -E "Duration|Stream #0:0" || true
+      - name: Upload the MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: glow-${{ matrix.asset }}
+          path: out/${{ matrix.asset }}.mp4
+          if-no-files-found: error
+          retention-days: 1
+
+  stills:
+    name: Render images, designs and vectors
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Render 8 JPEG stills (images and designs, about 29-36 MP each)
+        run: |
+          mkdir -p out/stills
+          for ID in GlowImg01 GlowImg02 GlowImg03 GlowImg04 GlowDes01 GlowDes02 GlowDes03 GlowDes04; do
+            npx remotion still src/index.ts "${ID}-Still" "out/stills/${ID}-img.jpg" \
+              --scale=2 \
+              --image-format=jpeg \
+              --jpeg-quality=95
+          done
+          ls -la out/stills
+      - name: Export the 3 vectors as SVG
+        run: npm run glow:vectors
+      - name: Check stock limits (45 MB per file)
+        run: |
+          if find out -type f -size +45M | grep -q .; then echo "A file is larger than 45 MB"; exit 1; fi
+          echo "JPEGs: $(find out/stills -name '*.jpg' | wc -l), SVGs: $(find out/vectors -name '*.svg' | wc -l)"
+          [ "$(find out/stills -name '*.jpg' | wc -l)" -eq 8 ]
+          [ "$(find out/vectors -name '*.svg' | wc -l)" -eq 3 ]
+      - name: Upload stills and vectors
+        uses: actions/upload-artifact@v4
+        with:
+          name: glow-stills-vectors
+          path: |
+            out/stills
+            out/vectors
+          if-no-files-found: error
+          retention-days: 1
+
+  package:
+    name: Bundle one upload pack
+    needs: [videos, stills]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Download everything rendered in this run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: glow-*
+          path: pack
+          merge-multiple: true
+      - name: Add the Adobe Stock CSVs
+        run: |
+          mkdir -p pack/metadata
+          cp metadata/glow-adobe-*.csv pack/metadata/
+          find pack -type f | sort
+      - name: Upload the single download pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: glow-upload-pack
+          path: pack/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Delete the intermediate artifacts (saves storage quota)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --paginate \
+            --jq '.artifacts[] | select((.name | startswith("glow-")) and .name != "glow-upload-pack") | .id' |
+          while read -r id; do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted artifact $id"
+          done
